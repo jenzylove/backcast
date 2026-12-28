@@ -1,0 +1,40 @@
+/* Proof page: a calm dashboard */
+.pr-head { padding-bottom: 8px; }
+.pr-jump { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-top: 6px; padding-top: 18px; border-top: 1px solid var(--line); }
+.pr-jump a { color: var(--ink-2); text-decoration: none; font-size: 15px; }
+.pr-jump a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--hit); text-underline-offset: 6px; }
+.pr-sec { padding: clamp(48px, 8vh, 88px) 0; border-top: 1px solid var(--line); scroll-margin-top: 72px; }
+.pr-title { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 60px; align-items: end; margin-bottom: 32px; }
+.pr-title h2 { margin: 0; font-size: clamp(28px, 2.8vw, 46px); font-weight: 540; line-height: 1.08; }
+.pr-title p { margin: 0; color: var(--ink-2); max-width: 52ch; }
+.pr-sec .board-tot { display: flex; flex-wrap: wrap; gap: 18px 56px; margin: 0 0 30px; }
+.pr-sec .board-tot div { display: flex; flex-direction: column; max-width: 240px; }
+.pr-sec .board-tot b { font-size: clamp(34px, 3vw, 52px); font-weight: 560; line-height: 1; font-variant-numeric: tabular-nums; }
+.pr-sec .board-tot span { color: var(--mute); font-size: 14px; margin-top: 8px; }
+.pr-miners .row { grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(200px, 280px) 130px; align-items: baseline; }
+.pr-run .row { grid-template-columns: minmax(0, 1.1fr) minmax(170px, .8fr) 90px minmax(0, 1.3fr); align-items: baseline; }
+.pr-miners .row-head, .pr-run .row-head { color: var(--mute); font-size: 13px; padding: 12px 0; }
+.pr-miners .m-name { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.pr-miners .m-name b { font-weight: 540; }
+.m-slug { background: none; border: 0; padding: 0; font: 400 13px var(--mono); color: var(--mute); cursor: copy; }
+.m-slug:hover { color: var(--ink); }
+.pr-miners .m-rec { color: var(--ink); }
+.pr-miners .m-rec b { color: var(--hit); font-weight: 560; }
+.pr-miners .m-link { text-align: right; font-size: 14px; }
+.pr-run small { display: block; color: var(--mute); font-size: 13px; }
+.pr-run .num { font-variant-numeric: tabular-nums; color: var(--hit); font-family: var(--mono); font-size: 14px; }
+.pr-rec details summary { cursor: pointer; list-style: none; color: var(--ink-2); font-size: 14px; word-break: break-all; }
+.pr-rec details summary::-webkit-details-marker { display: none; }
+.pr-rec details summary b { font-family: var(--mono); font-weight: 400; color: var(--ink); margin-right: 6px; }
+.pr-rec .rec { display: flex; flex-direction: column; gap: 4px; margin: 10px 0 0; font-size: 13px; color: var(--ink-2); word-break: break-all; }
+#pr-chips { margin: 0 0 20px; }
+.pr-steps { list-style: none; margin: 40px 0 0; padding: 0; max-width: 900px; }
+.pr-steps li { display: grid; grid-template-columns: 40px minmax(0, 1fr); padding: 16px 0; border-bottom: 1px solid var(--line); }
+.pr-steps .mono { color: var(--hit); }
+.pr-steps p { margin: 0; }
+@media (max-width: 1100px) {
+  .pr-title { grid-template-columns: 1fr; }
+  .pr-miners .row, .pr-run .row { grid-template-columns: 1fr; gap: 4px; }
+  .pr-miners .row-head, .pr-run .row-head { display: none; }
+  .pr-miners .m-link { text-align: left; }
+}

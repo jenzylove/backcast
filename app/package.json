@@ -1,0 +1,10 @@
+{
+  "name": "backcast-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev.mjs",
+    "test": "node test/api.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

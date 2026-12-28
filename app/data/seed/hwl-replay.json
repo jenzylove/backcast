@@ -1,0 +1,346 @@
+{
+ "read_at": "2026-12-25T13:36:10.367Z",
+ "method": "per contract, the latest release published before 2023-04-28T00:00Z; later amendments ignored",
+ "releases_read": 312356,
+ "contracts_public_before_hack": 255469,
+ "contracts_with_no_release_before_hack": 9,
+ "first_and_last_release_used": [
+  "2019-04-28T23:05:43Z",
+  "2023-04-27T23:48:43Z"
+ ],
+ "suppliers": 23068,
+ "buyers": 139,
+ "contract_value_aud": 233234446709,
+ "hwl": {
+  "contracts": 553,
+  "agencies": 50,
+  "running_on_day": 30,
+  "aud": 92294847,
+  "list": [
+   {
+    "agency": "Department of Defence",
+    "contracts": 103,
+    "aud": 35465705,
+    "running": true
+   },
+   {
+    "agency": "Australian Taxation Office",
+    "contracts": 3,
+    "aud": 13320000,
+    "running": true
+   },
+   {
+    "agency": "Department of Finance",
+    "contracts": 15,
+    "aud": 8475016,
+    "running": true
+   },
+   {
+    "agency": "Australian Securities and Investments Commission",
+    "contracts": 9,
+    "aud": 7838395,
+    "running": true
+   },
+   {
+    "agency": "Department of Home Affairs",
+    "contracts": 9,
+    "aud": 4161235,
+    "running": true
+   },
+   {
+    "agency": "Department of Health and Aged Care",
+    "contracts": 42,
+    "aud": 2811018,
+    "running": true
+   },
+   {
+    "agency": "Department of Infrastructure, Transport, Regional Development, Communications and the Arts",
+    "contracts": 39,
+    "aud": 2696818,
+    "running": true
+   },
+   {
+    "agency": "Services Australia",
+    "contracts": 10,
+    "aud": 2336588,
+    "running": true
+   },
+   {
+    "agency": "Department of Industry, Science and Resources",
+    "contracts": 12,
+    "aud": 1327355,
+    "running": true
+   },
+   {
+    "agency": "Department of Social Services",
+    "contracts": 19,
+    "aud": 1192896,
+    "running": true
+   },
+   {
+    "agency": "Office of the Fair Work Ombudsman",
+    "contracts": 39,
+    "aud": 1164320,
+    "running": true
+   },
+   {
+    "agency": "Australian Federal Police",
+    "contracts": 11,
+    "aud": 1003231,
+    "running": true
+   },
+   {
+    "agency": "Department of Education",
+    "contracts": 6,
+    "aud": 1002716,
+    "running": true
+   },
+   {
+    "agency": "Department of Foreign Affairs and Trade",
+    "contracts": 18,
+    "aud": 822350,
+    "running": true
+   },
+   {
+    "agency": "Attorney-General's Department",
+    "contracts": 30,
+    "aud": 771078,
+    "running": false
+   },
+   {
+    "agency": "Department of Veterans' Affairs",
+    "contracts": 25,
+    "aud": 750149,
+    "running": true
+   },
+   {
+    "agency": "Department of Agriculture, Fisheries and Forestry",
+    "contracts": 19,
+    "aud": 748884,
+    "running": true
+   },
+   {
+    "agency": "Office of the Australian Information Commissioner",
+    "contracts": 24,
+    "aud": 680403,
+    "running": true
+   },
+   {
+    "agency": "Department of Climate Change, Energy, the Environment and Water",
+    "contracts": 10,
+    "aud": 590284,
+    "running": true
+   },
+   {
+    "agency": "Aged Care Quality and Safety Commission",
+    "contracts": 12,
+    "aud": 523452,
+    "running": true
+   },
+   {
+    "agency": "Digital Transformation Agency",
+    "contracts": 2,
+    "aud": 464200,
+    "running": false
+   },
+   {
+    "agency": "Department of the Treasury",
+    "contracts": 3,
+    "aud": 409755,
+    "running": true
+   },
+   {
+    "agency": "Australian Competition and Consumer Commission",
+    "contracts": 11,
+    "aud": 376328,
+    "running": false
+   },
+   {
+    "agency": "Australian Financial Security Authority",
+    "contracts": 2,
+    "aud": 319407,
+    "running": true
+   },
+   {
+    "agency": "Department of Parliamentary Services",
+    "contracts": 8,
+    "aud": 308113,
+    "running": true
+   },
+   {
+    "agency": "Australian Communications and Media Authority",
+    "contracts": 4,
+    "aud": 248180,
+    "running": true
+   },
+   {
+    "agency": "Department of Employment and Workplace Relations",
+    "contracts": 5,
+    "aud": 240107,
+    "running": true
+   },
+   {
+    "agency": "NDIS Quality and Safeguards Commission",
+    "contracts": 3,
+    "aud": 205535,
+    "running": true
+   },
+   {
+    "agency": "Australian Building and Construction Commission",
+    "contracts": 4,
+    "aud": 182585,
+    "running": false
+   },
+   {
+    "agency": "Department of Employment, Skills, Small and Family Business",
+    "contracts": 5,
+    "aud": 175221,
+    "running": false
+   },
+   {
+    "agency": "Organ and Tissue Authority",
+    "contracts": 3,
+    "aud": 162365,
+    "running": true
+   },
+   {
+    "agency": "Australian Electoral Commission",
+    "contracts": 7,
+    "aud": 155500,
+    "running": false
+   },
+   {
+    "agency": "Department of Agriculture",
+    "contracts": 5,
+    "aud": 154836,
+    "running": false
+   },
+   {
+    "agency": "Department of the Prime Minister and Cabinet",
+    "contracts": 1,
+    "aud": 129000,
+    "running": true
+   },
+   {
+    "agency": "Administrative Appeals Tribunal",
+    "contracts": 8,
+    "aud": 126718,
+    "running": false
+   },
+   {
+    "agency": "Geoscience Australia",
+    "contracts": 1,
+    "aud": 126335,
+    "running": false
+   },
+   {
+    "agency": "Parliamentary Budget Office",
+    "contracts": 4,
+    "aud": 119000,
+    "running": true
+   },
+   {
+    "agency": "National Indigenous Australians Agency",
+    "contracts": 2,
+    "aud": 111830,
+    "running": false
+   },
+   {
+    "agency": "Australian Transaction Reports and Analysis Centre",
+    "contracts": 1,
+    "aud": 100000,
+    "running": false
+   },
+   {
+    "agency": "Office of Parliamentary Counsel",
+    "contracts": 1,
+    "aud": 79999,
+    "running": false
+   },
+   {
+    "agency": "National Capital Authority",
+    "contracts": 5,
+    "aud": 79080,
+    "running": false
+   },
+   {
+    "agency": "Australian National Audit Office",
+    "contracts": 2,
+    "aud": 77760,
+    "running": false
+   },
+   {
+    "agency": "IP Australia",
+    "contracts": 3,
+    "aud": 64000,
+    "running": false
+   },
+   {
+    "agency": "Office of the Director of Public Prosecutions",
+    "contracts": 1,
+    "aud": 50000,
+    "running": true
+   },
+   {
+    "agency": "National Recovery and Resilience Agency",
+    "contracts": 1,
+    "aud": 46400,
+    "running": false
+   },
+   {
+    "agency": "Austrade",
+    "contracts": 2,
+    "aud": 29700,
+    "running": false
+   },
+   {
+    "agency": "Australian Fisheries Management Authority",
+    "contracts": 1,
+    "aud": 24000,
+    "running": false
+   },
+   {
+    "agency": "Department of the Senate",
+    "contracts": 1,
+    "aud": 22000,
+    "running": false
+   },
+   {
+    "agency": "Inspector-General of Taxation",
+    "contracts": 1,
+    "aud": 15000,
+    "running": true
+   },
+   {
+    "agency": "Australian Criminal Intelligence Commission",
+    "contracts": 1,
+    "aud": 10000,
+    "running": false
+   }
+  ]
+ },
+ "hwl_as_records_stand_today": {
+  "contracts": 553,
+  "agencies": 50,
+  "running_on_day": 30,
+  "aud": 113186817
+ },
+ "telstra": {
+  "contracts": 2117,
+  "agencies": 73,
+  "running_on_day": 59,
+  "aud": 2458446840
+ },
+ "data3": {
+  "contracts": 1687,
+  "agencies": 85,
+  "running_on_day": 71,
+  "aud": 1004975432
+ },
+ "auspost": {
+  "contracts": 187,
+  "agencies": 42,
+  "running_on_day": 30,
+  "aud": 523878313
+ }
+}

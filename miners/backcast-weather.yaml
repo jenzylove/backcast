@@ -1,0 +1,195 @@
+version: "1"
+kind: miner
+slug: backcast-weather
+protocol: generic
+name: Backcast Past Weather
+base_url: https://backcast-production.up.railway.app
+description: >
+  The recorded weather for a place on a past day: the daily high and low in
+  degrees Celsius, the precipitation total in millimetres and the weather
+  condition, read from the Open-Meteo historical weather API (ERA5
+  reanalysis, its default model choice) for the place's own local day. Any
+  place on earth and any day from 1 Jan 1940 to yesterday. A place can be a
+  city, a city with its state or country, or a latitude and longitude. With
+  no state or country, the first match of the Open-Meteo place search is
+  used, and a name shared by more than one large place is refused with a
+  request to add the state or country. A day the archive does not hold yet
+  is read from the forecast service's record of recent days and is labelled
+  as a recent analysis that may still be revised. Today and the next 15 days
+  are answered only as a forecast and say so first. The figure is a model
+  value for the grid cell that holds the place, not a single weather
+  station. When the question carries a forecast for that day (a predicted
+  high or low, a rain amount, a chance of rain or a condition such as rain
+  or snow), the answer first says whether the forecast was right, wrong or
+  partly right against the record, by how much it missed and in which
+  direction, then gives the record. The margin is the one the question states. With none stated it is
+  2 degrees Celsius (3.6 Fahrenheit) for a temperature and, for a rain
+  amount, 25 percent or 1 mm, whichever is larger. A question that names
+  ERA5 itself is answered from the ERA5 model alone. Every answer names its
+  source and date, and anything not covered is refused in one plain
+  sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: location must be at most 200 characters
+    param: location
+    property: length
+    value_num: 200
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /past
+    external_path: /v1/weather/past
+    method: GET
+    description: >
+      The recorded daily high and low in degrees Celsius, precipitation in
+      millimetres and the weather condition for one place on one past day.
+      Returns the place it read, the date, the figures, the basis
+      (reanalysis, recent analysis or forecast) and the source link. Send
+      the complete question as asked: a forecast named in it is checked
+      against the record and the answer leads with whether it held.
+    intents: [WEATHER_FORECAST_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: >-
+              The place as asked, such as London, Portland, Maine, Paris,
+              France or 51.5, -0.12. Keep any state or country that was
+              asked. At most 200 characters.
+          - name: date
+            type: string
+            intents: ["*"]
+            description: >-
+              The day to check, best as YYYY-MM-DD. Forms such as 12 November
+              2026, Nov 12, 2026, 2026/11/12 and yesterday are also read.
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete weather question in plain words, copied word for
+              word as asked, with every place, date, number, unit and name.
+              Any forecast figure, margin or source named in it is read from
+              here. The first 800 characters are read.
+
+input_schema:
+  type: object
+  properties:
+    location:
+      type: string
+      maxLength: 200
+      description: "City or place name, with its state or country if asked, or a latitude and longitude."
+    date:
+      type: string
+      description: "Past date to verify, best as YYYY-MM-DD."
+    question:
+      type: string
+      description: "The complete weather question in plain words, word for word as asked."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: >-
+        The high, low, precipitation and condition for the place and day, in
+        one sentence. When the question carried a forecast, the answer
+        starts with right, wrong or partly right, then says by how much it
+        missed and the margin used.
+    verdict:
+      type: string
+      description: >-
+        When the question carried a forecast: one word for it, right, wrong
+        or partly right (unclear when the record cannot settle it; for two
+        forecasts, which one was closer). Otherwise the first sentence of
+        the answer.
+    forecast_held:
+      type: boolean
+      description: >-
+        Present only when the question carried a forecast. True when every
+        forecast figure held within the margin, false when one missed, and
+        null for a chance of rain, a comparison of two forecasts or a
+        figure the record cannot settle.
+    forecast_check:
+      type: object
+      description: >-
+        Present only when the question carried a forecast. One entry for
+        each forecast figure: what was forecast, what was recorded, the
+        difference, the margin used and whether it held. When two forecasts
+        were given, it also names the closer one.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the kind of figure: reanalysis, recent analysis or forecast."
+    location:
+      type: string
+      description: The place the figures are for, as place, region, country.
+    date:
+      type: string
+      description: The day the figures are for, YYYY-MM-DD, on the place's own calendar.
+    temp_max_c:
+      type: number
+      description: The high of that day in degrees Celsius.
+    temp_min_c:
+      type: number
+      description: The low of that day in degrees Celsius.
+    precipitation_mm:
+      type: number
+      description: Total precipitation of that day in millimetres.
+    condition:
+      type: string
+      description: The weather condition of that day in plain words, from the WMO weather code.
+    weather_code:
+      type: number
+      description: The WMO weather code of that day.
+    basis:
+      type: string
+      description: "reanalysis, recent analysis or forecast."
+    as_of:
+      type: string
+      description: The day the figures are for.
+
+intent_mapping:
+  WEATHER_FORECAST_VERIFY_GENERAL:
+    endpoint: /past
+    input:
+      location:
+        from: location
+        how: "Copy the place exactly as asked, with any state or country. Do not shorten it."
+      date:
+        from: date
+        how: "The day asked, as YYYY-MM-DD when possible."
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every place, date, number, unit and name. Do not shorten, summarise or rephrase it."
+    output:
+      location: { path: location }
+      date: { path: date }
+      temp_max_c: { path: temp_max_c, unit: degrees Celsius }
+      temp_min_c: { path: temp_min_c, unit: degrees Celsius }
+      precipitation_mm: { path: precipitation_mm, unit: mm }
+      condition: { path: condition }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - WEATHER_FORECAST_VERIFY_GENERAL

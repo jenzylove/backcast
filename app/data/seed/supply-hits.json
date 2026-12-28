@@ -1,0 +1,521 @@
+{
+ "read_at": "2026-12-25T12:56:28.368Z",
+ "announcements": 6000,
+ "from": "2026-12-09T03:22:26.000Z",
+ "to": "2026-12-24T05:30:11.000Z",
+ "stop": "",
+ "hits": [
+  {
+   "sym": "AQZ",
+   "date": "2026-12-24T01:07:40.000Z",
+   "headline": "North Pacific Connector Contract",
+   "key": "2924-03178747-2A1718980",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "FDR",
+   "date": "2026-12-24T00:08:55.000Z",
+   "headline": "FPSO Mooring System Contract Awarded",
+   "key": "2924-03178708-6A1362178",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "FDR",
+   "date": "2026-12-23T23:46:50.000Z",
+   "headline": "Finder Executes Major EPC Contract with SLB OneSubsea",
+   "key": "2924-03178700-6A1362172",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "CTD",
+   "date": "2026-12-23T05:19:57.000Z",
+   "headline": "Contract Extension with Queensland Government",
+   "key": "2924-03178346-2A1718718",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "DTR",
+   "date": "2026-12-22T22:56:00.000Z",
+   "headline": "US$250M Financing Offer & Life-of-Mine Offtake",
+   "key": "2924-03178148-2A1718611",
+   "type": [
+    "Trading Halt Lifted",
+    "Progress Report",
+    "Debt Facility"
+   ]
+  },
+  {
+   "sym": "IMU",
+   "date": "2026-12-22T22:20:30.000Z",
+   "headline": "Clinical Trial Supply Agreement with BeOne Medicines",
+   "key": "2924-03178090-3A709687",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ADO",
+   "date": "2026-12-22T22:14:30.000Z",
+   "headline": "First Ultranode 95 Pilot Supply Agreement Signed with XBM",
+   "key": "2924-03178083-2A1718583",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "KGL",
+   "date": "2026-12-22T21:41:50.000Z",
+   "headline": "Early Works Agreement with PBE Rutherford at Jervois",
+   "key": "2924-03178032-2A1718558",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "VNT",
+   "date": "2026-12-22T21:17:20.000Z",
+   "headline": "Ventia secures BlueScope maintenance contract extension",
+   "key": "2924-03177964-2A1718536",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "SND",
+   "date": "2026-12-22T00:39:47.000Z",
+   "headline": "Saunders Secures $70m in Contract Awards",
+   "key": "2924-03177701-2A1718411",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "DWG",
+   "date": "2026-12-21T21:59:31.000Z",
+   "headline": "DWG Secures $27.6m NSW Government Contract",
+   "key": "2924-03177522-6A1361693",
+   "type": [
+    "Trading Halt Lifted",
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ECS",
+   "date": "2026-12-21T21:18:11.000Z",
+   "headline": "ECS awarded $442K government grant for power upgrade",
+   "key": "2924-03177433-6A1361664",
+   "type": [
+    "Periodic Reports - Other"
+   ]
+  },
+  {
+   "sym": "MYG",
+   "date": "2026-12-20T23:15:31.000Z",
+   "headline": "$33.6m PLS Contract Strengthens FY27 Momentum",
+   "key": "2924-03177035-2A1718037",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "VEN",
+   "date": "2026-12-20T22:43:46.000Z",
+   "headline": "New Gas Supply Agreement for Odin",
+   "key": "2924-03176993-2A1718029",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ARU",
+   "date": "2026-12-20T22:41:46.000Z",
+   "headline": "Award of Bulk Earthworks Contract",
+   "key": "2924-03176987-6A1361470",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "PME",
+   "date": "2026-12-20T21:31:56.000Z",
+   "headline": "PME signs A$288M, 7-year contract with Advocate Health",
+   "key": "2924-03176808-3A709412",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "CBL",
+   "date": "2026-12-20T21:21:36.000Z",
+   "headline": "Tobii Dynavox - US-wide sales and distribution agreement",
+   "key": "2924-03176764-2A1717939",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "EGG",
+   "date": "2026-12-18T05:14:32.000Z",
+   "headline": "ALDI to conclude partnership with BMF",
+   "key": "2924-03176527-2A1717823",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "IFN",
+   "date": "2026-12-17T23:08:11.000Z",
+   "headline": "Merredin Energy Capacity Credit Agreement with Perth Energy",
+   "key": "2924-03176352-2A1717740",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ANX",
+   "date": "2026-12-17T22:40:06.000Z",
+   "headline": "US$50m Funding and Offtake Partner Selected for Whim Creek",
+   "key": "2924-03176306-6A1361198",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "CYC",
+   "date": "2026-12-17T22:21:01.000Z",
+   "headline": "Cyclopharm Signs Agreement with Cleveland Clinic",
+   "key": "2924-03176277-2A1717709",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "CXZ",
+   "date": "2026-12-17T22:01:46.000Z",
+   "headline": "Connexion Mobility OnTRAC Contract Renewal Update",
+   "key": "2924-03176238-3A709314",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "MI6",
+   "date": "2026-12-17T21:27:06.000Z",
+   "headline": "Early Works Agreement with Zenith for Power at Bullabulling",
+   "key": "2924-03176186-6A1361156",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "PEC",
+   "date": "2026-12-17T21:21:26.000Z",
+   "headline": "Perpetual Secures Beharra Silica Sand Agreement with Ortus",
+   "key": "2924-03176147-6A1361144",
+   "type": [
+    "Asset Disposal",
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "RAD",
+   "date": "2026-12-17T05:37:28.000Z",
+   "headline": "Dispute regarding License Agreement",
+   "key": "2924-03176014-2A1717579",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "SKS",
+   "date": "2026-12-17T02:10:22.000Z",
+   "headline": "SKS Announces $100M Data Centre Early Works Contract",
+   "key": "2924-03175909-3A709252",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "GNP",
+   "date": "2026-12-17T00:41:17.000Z",
+   "headline": "Genus Awarded Long Term Arrow Energy EPC Framework Agreement",
+   "key": "2924-03175874-6A1361031",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "PKY",
+   "date": "2026-12-16T22:57:32.000Z",
+   "headline": "TrialKey Wins A$65,000 Vectus Contract",
+   "key": "2924-03175792-6A1361008",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "IFG",
+   "date": "2026-12-16T22:32:42.000Z",
+   "headline": "AUD 14m contract for Thai payment gateway development",
+   "key": "2924-03175749-6A1360982",
+   "type": [
+    "Trading Halt Lifted",
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "PME",
+   "date": "2026-12-16T21:46:42.000Z",
+   "headline": "PME signs A$185M 10-year contract with Northwell Health",
+   "key": "2924-03175667-3A709204",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ASB",
+   "date": "2026-12-16T21:16:31.000Z",
+   "headline": "Strategic planning contract for General Purpose Frigate",
+   "key": "2924-03175568-6A1360914",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "VNT",
+   "date": "2026-12-16T21:04:21.000Z",
+   "headline": "Ventia awarded extension of Defence Maintenance Contract",
+   "key": "2924-03175563-2A1717387",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ABX",
+   "date": "2026-12-16T02:16:22.000Z",
+   "headline": "IGP Grant Awarded for Hydrogen Fluoride Pilot Plant",
+   "key": "2924-03175398-2A1717291",
+   "type": [
+    "Periodic Reports - Other"
+   ]
+  },
+  {
+   "sym": "CF1",
+   "date": "2026-12-16T01:14:52.000Z",
+   "headline": "Partnership With Leading Financial Services Industry Body",
+   "key": "2924-03175365-6A1360818",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "AXE",
+   "date": "2026-12-15T22:59:31.000Z",
+   "headline": "Archer awarded $3.05M Industry Growth Program Grant",
+   "key": "2924-03175307-2A1717233",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "VEA",
+   "date": "2026-12-15T22:53:36.000Z",
+   "headline": "Geelong Refining Margin and Update on Fuel Supply Agreement",
+   "key": "2924-03175299-3A709144",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "MRZ",
+   "date": "2026-12-15T22:49:41.000Z",
+   "headline": "MRZ Signs Non-Binding LOI for Rare Earth Offtake",
+   "key": "2924-03175295-6A1360793",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "FFM",
+   "date": "2026-12-15T22:12:11.000Z",
+   "headline": "Favourable indicative debt and offtake offers received",
+   "key": "2924-03175204-6A1360751",
+   "type": [
+    "Progress Report",
+    "Debt Facility"
+   ]
+  },
+  {
+   "sym": "MND",
+   "date": "2026-12-15T21:18:36.000Z",
+   "headline": "Kerman secures construction contract with Rio Tinto",
+   "key": "2924-03175072-6A1360701",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "MAQ",
+   "date": "2026-12-15T01:07:42.000Z",
+   "headline": "MAQ signs IC3SW customer contract and secures funding",
+   "key": "2924-03174846-2A1717035",
+   "type": [
+    "Periodic Reports - Other",
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "E25",
+   "date": "2026-12-15T00:21:12.000Z",
+   "headline": "Main Butcherbird Project Construction Contract Signed",
+   "key": "2924-03174818-6A1360604",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "MEM",
+   "date": "2026-12-14T22:57:11.000Z",
+   "headline": "Memphasys Secures Mexican Felix Distribution Agreement",
+   "key": "2924-03174781-3A709032",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "EXT",
+   "date": "2026-12-14T21:36:11.000Z",
+   "headline": "Expanded Contract in Critical Infrastructure",
+   "key": "2924-03174656-3A709006",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "VNT",
+   "date": "2026-12-14T21:22:31.000Z",
+   "headline": "Ventia awarded extension to AGFMA contract",
+   "key": "2924-03174614-2A1716949",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "SYL",
+   "date": "2026-12-14T02:34:52.000Z",
+   "headline": "Symal awarded approx $205m in data centre and renewables",
+   "key": "2924-03174379-3A708965",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "HMD",
+   "date": "2026-12-13T23:20:31.000Z",
+   "headline": "HeraMED Signs Global Reseller Agreement with Philips",
+   "key": "2924-03174297-2A1716791",
+   "type": [
+    "Trading Halt Lifted",
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "LGM",
+   "date": "2026-12-13T22:23:26.000Z",
+   "headline": "Letter of Intent from IXM - Mt Carrington Offtake, Financing",
+   "key": "2924-03174210-2A1716746",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "LGM",
+   "date": "2026-12-13T22:18:21.000Z",
+   "headline": "MOU with Hartree for Mt Carrington Offtake and Financing",
+   "key": "2924-03174200-2A1716748",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "MNV",
+   "date": "2026-12-13T21:22:51.000Z",
+   "headline": "Monvia and Art Life sign contract",
+   "key": "2924-03174107-6A1360316",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "WC8",
+   "date": "2026-12-13T21:18:56.000Z",
+   "headline": "TABBA TABBA AWARDED MAJOR PROJECT STATUS BY AUS GOVERNMENT",
+   "key": "2924-03174065-6A1360288",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "THL",
+   "date": "2026-12-13T20:30:21.000Z",
+   "headline": "thl enters exclusivity agreement with Indie Campers",
+   "key": "2924-03174013-2A1716690",
+   "type": [
+    "Scheme of Arrangement"
+   ]
+  },
+  {
+   "sym": "INN",
+   "date": "2026-12-11T03:20:16.000Z",
+   "headline": "Innovaero Awarded UAS Test Facility Grant & UAS Sales Update",
+   "key": "2924-03173810-6A1360171",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "BMC",
+   "date": "2026-12-10T02:08:36.000Z",
+   "headline": "BMC Signs Zinc Concentrate Sales Agreement with Teck",
+   "key": "2924-03173305-6A1359957",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "3DP",
+   "date": "2026-12-09T22:20:15.000Z",
+   "headline": "Material Utility Sector Contract Award",
+   "key": "2924-03173153-6A1359880",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "ROC",
+   "date": "2026-12-09T21:32:05.000Z",
+   "headline": "Additional contract with tier-one multinational retailer",
+   "key": "2924-03173093-2A1716298",
+   "type": [
+    "Progress Report"
+   ]
+  },
+  {
+   "sym": "LRV",
+   "date": "2026-12-09T21:30:10.000Z",
+   "headline": "Hillgrove Mine Awarded Major Project Status",
+   "key": "2924-03173090-6A1359850",
+   "type": [
+    "Progress Report"
+   ]
+  }
+ ]
+}

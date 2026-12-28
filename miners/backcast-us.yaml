@@ -1,0 +1,164 @@
+version: "1"
+kind: miner
+slug: backcast-us
+protocol: generic
+name: Backcast US Share Prices
+base_url: https://backcast-production.up.railway.app
+description: >
+  Current share price, in US dollars, of a share, share class, exchange traded
+  fund or ADR that trades on a US exchange such as NYSE or Nasdaq. Takes a
+  ticker such as AAPL, MSFT, GOOGL, AMZN or NVDA, a ticker written as $AAPL,
+  NASDAQ:AAPL, AAPL.US or BRK.B, or a company name such as Apple. The price is
+  the last regular session trade, read from the public Yahoo Finance chart
+  feed and never estimated. A second reading from the public Nasdaq quote
+  feed is published next to it as check_price with the gap in percent. Every
+  answer gives the time of the trade in New York time and in UTC, whether the
+  regular session is open or closed by the NYSE and Nasdaq trading calendar,
+  the previous close and the source link. Public quotes can be a few minutes
+  behind while the market is open, and pre market and after hours trades are
+  not counted. An index, a currency or crypto pair, a mutual fund, a security
+  not quoted in US dollars and an unknown ticker are each refused in one plain
+  sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 15
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: ticker must be at most 120 characters
+    param: ticker
+    property: length
+    value_num: 120
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /price
+    external_path: /v1/us/price
+    method: GET
+    description: >
+      Current share price in US dollars for one security that trades on a US
+      exchange. Takes a ticker such as AAPL, MSFT, GOOGL, AMZN or NVDA, or a
+      company name. Returns the last regular session trade, the time of that
+      trade, the market state, the previous close, a second reading from
+      Nasdaq and the source link.
+    intents: [STOCK_PRICE_US_EQUITY]
+    params:
+      query:
+        required:
+          - name: ticker
+            type: string
+            intents: ["*"]
+            description: >-
+              The stock ticker exactly as asked, such as AAPL, MSFT, GOOGL,
+              AMZN or NVDA. A form such as $AAPL, NASDAQ:AAPL, AAPL.US or
+              BRK.B and a company name such as Apple also work. At most 120
+              characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    ticker:
+      type: string
+      maxLength: 120
+      description: "Stock ticker such as AAPL, or a company name."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the price, the security, the exchange, the time of the trade and the market state.
+    verdict:
+      type: string
+      description: The first sentence of answer.
+    confidence:
+      type: number
+      description: "0.95 when the Nasdaq reading is within 1 percent, 0.9 when it is missing or further away, 0.8 when the price is from the Nasdaq fallback."
+    price_usd:
+      type: number
+      description: "Last regular session trade in US dollars."
+    ticker:
+      type: string
+      description: The ticker the price is for. Share classes use a dash, as in BRK-B.
+    name:
+      type: string
+      description: The name of the company or fund.
+    exchange:
+      type: string
+      description: The exchange the security trades on.
+    as_of:
+      type: string
+      description: Time of the last regular session trade, ISO 8601 UTC. Null when the source gives no time.
+    market_state:
+      type: string
+      description: "open, closed, or unknown when the trading calendar is not loaded for that year."
+    previous_close_usd:
+      type: number
+      description: Closing price of the previous session in US dollars.
+    change_percent:
+      type: number
+      description: Change from the previous close, in percent.
+    currency:
+      type: string
+      description: Currency of price_usd. Always USD.
+    check_price:
+      type: number
+      description: Price from the public Nasdaq quote feed, read separately. Null when it did not answer within 2 seconds.
+    check_gap_percent:
+      type: number
+      description: Gap between price_usd and check_price, in percent.
+    source_name:
+      type: string
+      description: Name of the source the price was read from.
+    source_url:
+      type: string
+      description: Link to a public quote page for this ticker.
+    calendar_url:
+      type: string
+      description: Link to the NYSE published trading calendar.
+    fetched_at:
+      type: string
+      description: Time of the read, ISO 8601 UTC.
+    limitations:
+      type: array
+      items:
+        type: string
+      description: Plain sentences about anything that limits this figure. Empty when none.
+
+intent_mapping:
+  STOCK_PRICE_US_EQUITY:
+    endpoint: /price
+    input:
+      ticker:
+        from: ticker
+        how: "Copy the stock ticker exactly as asked, such as AAPL, MSFT, GOOGL, AMZN or NVDA."
+    output:
+      price_usd: { path: price_usd, unit: US dollars }
+
+semantics:
+  signal_mapping:
+    label_field: ticker
+    reason_field: answer
+  supported_intents:
+    - STOCK_PRICE_US_EQUITY

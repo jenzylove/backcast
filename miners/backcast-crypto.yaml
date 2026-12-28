@@ -1,0 +1,156 @@
+version: "1"
+kind: miner
+slug: backcast-crypto
+protocol: generic
+name: Backcast Crypto Prices
+base_url: https://backcast-production.up.railway.app
+description: >
+  Current price, in US dollars, of any crypto asset, asked by symbol such as
+  BTC, ETH, SOL, XRP, DOGE or ADA, by a form such as $ETH, BTC-USD or ETH/USD,
+  or by name such as Bitcoin, Ether, Solana, Tether or Wrapped Bitcoin. The
+  price is the public Coinbase spot price in US dollars, never averaged and
+  never estimated. Beside it every answer carries the last trade on the
+  public Kraken ticker, read at the same moment, and the gap between the two
+  in percent. When Coinbase has no US dollar price for an asset the Kraken
+  last trade is given, then the CoinPaprika price, each labelled as such.
+  When one symbol is used by more than one coin, the coin with the largest
+  market value is priced and the answer says so. Stablecoins are priced at
+  their market price, not assumed to be one dollar. National currencies,
+  metals and names no market knows are refused in one plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 10
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_ASSET_LENGTH
+    message: asset must be at most 120 characters
+    param: asset
+    property: length
+    value_num: 120
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /price
+    external_path: /v1/crypto/price
+    method: GET
+    description: >
+      Current price in US dollars of one crypto asset, from the public Coinbase
+      spot price. Takes a symbol such as BTC or ETH, or a name such as Bitcoin.
+      Returns the price, the symbol and name priced, the time of the read, the
+      Kraken last trade as a cross check with the gap in percent, and the
+      source link.
+    intents: [CRYPTO_PRICE_USD]
+    params:
+      query:
+        required:
+          - name: asset
+            type: string
+            intents: ["*"]
+            description: >-
+              The crypto asset exactly as asked: a symbol such as BTC, ETH,
+              SOL or DOGE, or a name such as Bitcoin or Ethereum. At most 120
+              characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    asset:
+      type: string
+      maxLength: 120
+      description: "Crypto asset symbol such as BTC, or a name such as Bitcoin."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the price in US dollars, the asset, the time of the read and the source.
+    verdict:
+      type: string
+      description: The first sentence of answer.
+    confidence:
+      type: number
+      description: "0.97 Coinbase price with the Kraken last trade within 0.5 percent, 0.93 Coinbase with no Kraken reading, 0.9 Kraken 0.5 to 2 percent away, 0.8 further away, 0.85 Kraken alone when Coinbase has no price, 0.8 CoinPaprika alone."
+    price_usd:
+      type: number
+      description: "Price of one unit of the asset in US dollars."
+    asset:
+      type: string
+      description: Symbol of the asset priced, such as BTC.
+    symbol:
+      type: string
+      description: Same as asset.
+    name:
+      type: string
+      description: Name of the asset priced, such as Bitcoin.
+    currency:
+      type: string
+      description: Always USD.
+    as_of:
+      type: string
+      description: Time of the read, ISO 8601 UTC. For a CoinPaprika price, the time CoinPaprika last updated it.
+    check_price:
+      type: number
+      description: Last trade on the public Kraken ticker for the same asset in US dollars, read at the same moment. Null when Kraken does not list it or did not answer in time.
+    check_source:
+      type: string
+      description: Where check_price is from.
+    check_gap_percent:
+      type: number
+      description: Gap between price_usd and check_price, in percent.
+    source_name:
+      type: string
+      description: Name of the source the price was read from.
+    source_url:
+      type: string
+      description: Link to a public price page for this asset.
+    fetched_at:
+      type: string
+      description: Time of the read, ISO 8601 UTC.
+    limitations:
+      type: array
+      items:
+        type: string
+      description: Plain sentences about anything that limits this figure. Empty when none.
+
+intent_mapping:
+  CRYPTO_PRICE_USD:
+    endpoint: /price
+    input:
+      asset:
+        from: symbol
+        how: "The crypto asset named in the question, as a symbol such as BTC or ETH, or as its name such as Bitcoin."
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last. Do not shorten, summarise or rephrase it."
+    output:
+      price_usd: { path: price_usd, unit: US dollars }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - CRYPTO_PRICE_USD

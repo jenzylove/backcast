@@ -1,0 +1,153 @@
+version: "1"
+kind: miner
+slug: backcast-storm
+protocol: generic
+name: Backcast Storm Risk
+base_url: https://backcast-production.up.railway.app
+description: >
+  Storm and weather disruption risk for a place over the coming hours, from
+  1 to 240, built from official warnings and forecast figures and never
+  guessed. Built to find the place first. It reads the area text of a United
+  States National Weather Service alert as written, a list of forecast zone
+  names joined by semicolons even when the text is cut short, a single zone,
+  a county with or without its state, a state, a town or coordinates. A
+  marine zone may carry its forecast office after a comma. It reads the
+  United States National Weather Service alerts in force, and for every
+  place the Open-Meteo weather model forecast for the highest wind gust, the
+  total precipitation and thunderstorm hours in the window. A country named
+  alone is answered at its capital and says so. The risk score from 0 to 1 and
+  the level, LOW, MODERATE, HIGH or SEVERE, follow one fixed published rule,
+  and every answer says which alert or forecast figure set the score, the
+  window assessed and the source links.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: location must be at most 256 characters
+    param: location
+    property: length
+    value_num: 256
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /storm
+    external_path: /v1/storm/risk
+    method: GET
+    description: >
+      Storm and weather disruption risk for one place over a window of hours.
+      Takes the place as asked, such as the area text of a weather service
+      alert, a forecast zone, a county, a town or coordinates. Returns a risk
+      score from 0 to 1, the risk level, the peak wind gust in km/h, the total
+      precipitation in millimetres, the window assessed and the alerts counted.
+    intents: [STORM_ALERT_GENERAL]
+    params:
+      query:
+        required:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: >-
+              The place exactly as asked, copied word for word, including every
+              area name in a list joined by semicolons, and the state or
+              country if given. At most 256 characters.
+        optional:
+          - name: window_hours
+            type: integer
+            intents: ["*"]
+            description: >-
+              Hours to assess from now, from 1 to 240. Defaults to 24.
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    location:
+      type: string
+      maxLength: 256
+      description: "The place: alert area text, zone, county, state, town or coordinates."
+    window_hours:
+      type: integer
+      minimum: 1
+      maximum: 240
+      description: "Hours to assess from now. Defaults to 24."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the risk, what set it, the wind and precipitation figures, the window and the sources.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on what could be read."
+    location:
+      type: string
+      description: The place the storm risk is for.
+    risk_score:
+      type: number
+      description: "Storm or weather disruption risk from 0 to 1, by the published rule."
+    risk_level:
+      type: string
+      description: "LOW, MODERATE, HIGH or SEVERE."
+    peak_gust_kmh:
+      type: number
+      description: Strongest forecast wind gust in the window, in km/h.
+    precipitation_mm:
+      type: number
+      description: Total forecast precipitation in the window, in millimetres.
+    window:
+      type: string
+      description: The time window assessed.
+    basis:
+      type: string
+      description: "official when weather service alerts were read, modelled outside the United States where no official warnings were read."
+
+intent_mapping:
+  STORM_ALERT_GENERAL:
+    endpoint: /storm
+    input:
+      location:
+        from: location
+        how: "Copy the place exactly as asked, word for word, with every area name, semicolon, state and country. Do not shorten it or pick one name from a list."
+      window_hours:
+        from: window_hours
+        how: "Hours to assess from now, a whole number from 1 to 240. Use 24 when none is asked."
+    output:
+      location: { path: location }
+      risk_score: { path: risk_score, unit: "fraction (0-1)" }
+      risk_level: { path: risk_level }
+      peak_gust_kmh: { path: peak_gust_kmh, unit: km/h }
+      precipitation_mm: { path: precipitation_mm, unit: mm }
+      window: { path: window }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - STORM_ALERT_GENERAL

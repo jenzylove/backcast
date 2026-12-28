@@ -1,0 +1,230 @@
+version: "1"
+kind: miner
+slug: backcast-triage
+protocol: generic
+name: Backcast Vulnerability Triage
+base_url: https://backcast-production.up.railway.app
+description: >
+  Should a team act now on one CVE, and why. The answer leads with one
+  urgency word, act now, patch soon or routine, decided by a fixed rule from
+  three public records read at the moment of the question: the CISA known
+  exploited list (with the date added, the fix due date and any ransomware
+  use), the FIRST EPSS chance of exploitation in the next 30 days, and the
+  CVSS base score from the US National Vulnerability Database (NVD). Act now
+  if the CVE is on the known exploited list, or its EPSS chance is 50 percent
+  or more with a score of 7.0 or more. Else patch soon if the score is 7.0 or
+  more or the EPSS chance is 10 percent or more. Else routine. The score is
+  the NVD version 3.1 score, then 3.0, then a version 4.0 score when that is
+  all the record holds, then version 2, and the answer always says which
+  version. A CVE with no score yet still gets a verdict from the list and
+  EPSS. Each fact comes with its source and link. Only an id that is
+  malformed, unknown or rejected is refused, in one plain sentence. Send the
+  CVE id, such as CVE-2021-44228, in any letter case, or send the whole
+  question.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 2
+cache_ttl_sec: 43200
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: cve_id must be at most 200 characters
+    param: cve_id
+    property: length
+    value_num: 200
+    operator: lte
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 500 characters
+    param: question
+    property: length
+    value_num: 500
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /triage
+    external_path: /v1/cve/triage
+    method: GET
+    description: >
+      Urgency of one CVE: act now, patch soon or routine, with the facts
+      behind it. Known exploited status and dates from CISA, the EPSS chance
+      from FIRST, and the CVSS base score with its version from the NVD.
+      Takes a CVE id, or the whole question in plain words.
+    intents: [VULNERABILITY_TRIAGE_GENERAL]
+    params:
+      query:
+        required:
+          - name: cve_id
+            type: string
+            intents: ["*"]
+            description: >-
+              The single CVE id the request names, such as CVE-2021-44228, in
+              any letter case. When the request is a whole question, this is
+              the CVE id inside it. At most 200 characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked. At most 500
+              characters.
+
+input_schema:
+  type: object
+  properties:
+    cve_id:
+      type: string
+      maxLength: 200
+      description: "One CVE id such as CVE-2021-44228."
+    question:
+      type: string
+      maxLength: 500
+      description: "The complete question in plain words, with one CVE id in it."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: The urgency word, then the facts behind it in one or two plain sentences, each named with its source.
+    verdict:
+      type: string
+      description: "The urgency word: act now, patch soon or routine."
+    urgency:
+      type: string
+      description: Same value as verdict.
+    verdict_reason:
+      type: string
+      description: "The fact that decided the verdict: known exploited, epss, cvss or low risk."
+    verdict_rule:
+      type: string
+      description: The fixed rule used for the verdict, written out.
+    confidence:
+      type: number
+      description: "Fixed by what was read. 0.97 on the known exploited list. Not on it: 0.9 with an NVD primary score, 0.8 with another score or none, 0.1 less with no EPSS figure. 0.5 when the list did not answer."
+    cve_id:
+      type: string
+      description: The CVE id the answer is for.
+    kev_listed:
+      type: boolean
+      description: Whether the CVE is on the CISA known exploited list. Empty if that list did not answer.
+    kev_date_added:
+      type: string
+      description: Date CISA added the CVE to the list, YYYY-MM-DD.
+    kev_due_date:
+      type: string
+      description: Fix due date CISA set for US federal agencies, YYYY-MM-DD.
+    kev_ransomware_use:
+      type: string
+      description: "Known or Unknown, as CISA lists it."
+    kev_required_action:
+      type: string
+      description: The action CISA asks for.
+    vendor:
+      type: string
+      description: Vendor as CISA lists it, when the CVE is on the list.
+    product:
+      type: string
+      description: Product as CISA lists it, when the CVE is on the list.
+    epss_probability:
+      type: number
+      description: FIRST EPSS chance of exploitation in the next 30 days, 0 to 1.
+    epss_percentile:
+      type: number
+      description: Share of all scored CVEs with a lower EPSS figure, 0 to 1.
+    epss_date:
+      type: string
+    cvss_base_score:
+      type: number
+      description: "CVSS base score, 0.0 to 10.0. Empty if no score has been published."
+    cvss_version:
+      type: string
+      description: "CVSS version of the score: 3.1, 3.0, 4.0 or 2.0."
+    cvss_severity:
+      type: string
+      description: The base severity word, such as Critical.
+    cvss_vector:
+      type: string
+      description: The CVSS vector string.
+    score_source:
+      type: string
+      description: "primary (the NVD own score) or secondary (the CVE assigner, or the CVE record)."
+    score_from:
+      type: string
+      description: "NVD or CVE record."
+    published:
+      type: string
+    last_modified:
+      type: string
+    as_of:
+      type: string
+      description: Time the record was last changed, ISO 8601 UTC.
+    source_name:
+      type: string
+      description: Source of the fact that decided the verdict.
+    source_url:
+      type: string
+    sources:
+      type: array
+      description: Each fact with its source name and link.
+      items:
+        type: object
+        properties:
+          fact:
+            type: string
+          source_name:
+            type: string
+          source_url:
+            type: string
+    kev_source_url:
+      type: string
+    epss_source_url:
+      type: string
+    score_source_url:
+      type: string
+    fetched_at:
+      type: string
+    limitations:
+      type: array
+      items:
+        type: string
+
+intent_mapping:
+  VULNERABILITY_TRIAGE_GENERAL:
+    endpoint: /triage
+    input:
+      cve_id:
+        from: cve_id
+        how: "Extract the single CVE id from the request and copy it, such as CVE-2021-44228. Do not substitute a default id."
+      question:
+        from: question
+        how: "The complete request, copied word for word from its first word to its last. Do not shorten, summarise or rephrase it."
+    output:
+      verdict: { path: verdict }
+      kev_listed: { path: kev_listed }
+      kev_date_added: { path: kev_date_added }
+      kev_due_date: { path: kev_due_date }
+      kev_ransomware_use: { path: kev_ransomware_use }
+      epss_probability: { path: epss_probability, unit: "probability (0-1)" }
+      epss_percentile: { path: epss_percentile, unit: "percentile (0-1)" }
+      cvss_base_score: { path: cvss_base_score, unit: "CVSS score (0-10)" }
+      cvss_version: { path: cvss_version }
+      cvss_severity: { path: cvss_severity }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - VULNERABILITY_TRIAGE_GENERAL

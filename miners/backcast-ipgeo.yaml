@@ -1,0 +1,211 @@
+version: "1"
+kind: miner
+slug: backcast-ipgeo
+protocol: generic
+name: Backcast IP Geolocation
+base_url: https://backcast-production.up.railway.app
+description: >
+  Where an IP address is, read live from four geolocation databases and
+  checked against the internet registries. The place (city, region, country,
+  latitude and longitude) is the one most of ip-api.com, ipwho.is, the DB-IP
+  free API and GeoJS (MaxMind GeoLite data) agree on, with ip-api.com leading
+  when no two agree; every other opinion is named in the details. The routing facts are read live: the announced BGP prefix, the
+  origin network (ASN) and its registered holder from RIPEstat (RIPE NCC
+  Routing Information Service), cross checked with Team Cymru's IP to ASN
+  mapping, and the block's regional registry (ARIN, RIPE NCC, APNIC, LACNIC,
+  AFRINIC), holder and country code from RDAP. Anycast addresses (public DNS
+  resolvers such as 1.1.1.1, 8.8.8.8, 9.9.9.9, 4.2.2.1, 208.67.222.222,
+  119.29.29.29, 223.5.5.5, and the DNS root servers) are found from a curated
+  list of service blocks, or flagged as probably anycast when the address is
+  on a known CDN or DNS anycast network and the databases name different
+  countries or sit over 500 km apart; the answer then says the address has no
+  single location and the database places are records, not where a user's
+  traffic is answered. The first sentence answers what was asked: a why
+  question gets the explanation, a routing question gets the prefix, origin,
+  holder, registry and country code, an ISP or ASN question gets the network,
+  and a place question gets the place. Every answer states the date and time
+  (UTC) the data was read. IPv4 and IPv6, IPv4 written in IPv6 form, several
+  addresses in one question, and host names (located through their DNS
+  address) are all answered. Addresses with no public location (private,
+  loopback, carrier grade NAT, documentation, multicast, reserved) get a
+  normal answer naming the range and its RFC. Every service used allows this
+  use under its published terms; no key and no language model.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 600
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 800 characters
+    param: question
+    property: length
+    value_num: 800
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /ip
+    external_path: /v1/ip/locate
+    method: GET
+    description: >
+      Locates one or more IP addresses or host names and answers the question
+      as asked: why databases disagree, the routing facts (announced prefix,
+      origin ASN, AS holder, regional registry and its country code), the ISP
+      and ASN, or the place. Returns the country, region, city, latitude and
+      longitude, whether the address is anycast, the routing facts with their
+      live sources, the time of the read, and a plain answer that names where
+      the databases agree or differ. Send the complete question as asked; the
+      address can also be sent on its own.
+    intents: [IP_GEOLOCATION_GENERAL]
+    params:
+      query:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete question in plain words, copied word for word as
+              asked, with every address and host name. At most 800 characters.
+        optional:
+          - name: ip
+            type: string
+            intents: ["*"]
+            description: >-
+              The IP address asked about, when it is known separately, such as
+              8.8.8.8 or 2606:4700:4700::1111. A host name such as example.com
+              also works.
+
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      maxLength: 800
+      description: "The complete question in plain words."
+    ip:
+      type: string
+      description: "IPv4 or IPv6 address, or a host name."
+
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      description: One word for what the address is, which is located when a place was found, anycast when one address is served from many sites, registered when only the registry country is known, or not_routable for a private, shared or documentation range.
+    answer:
+      type: string
+      description: The short reply that answers exactly what was asked, in two to four sentences. A place question gets the place with its coordinates, the network operator and its ASN, and the anycast note when it applies. A routing question gets the announced prefix, origin ASN, AS holder and registry country. A why question gets the explanation. Every answer says when the data was read.
+    details:
+      type: string
+      description: The full reply, with every database's opinion, the routing facts with their sources and the notes.
+    confidence:
+      type: number
+      description: "Fixed rule: 0.97 address with no public location (the standard decides); 0.93 two databases agree on the city; 0.85 they agree on the country only; 0.7 one database answered; 0.6 databases name different countries; 0.5 registry country only."
+    ip:
+      type: string
+      description: The IP address located.
+    country:
+      type: string
+      description: Country the address resolves to. Null for an address with no public location.
+    country_code:
+      type: string
+      description: ISO 3166 two letter code.
+    region:
+      type: string
+      description: State or region.
+    city:
+      type: string
+      description: City the address resolves to.
+    latitude:
+      type: number
+      description: Latitude of the location, decimal degrees.
+    longitude:
+      type: number
+      description: Longitude of the location, decimal degrees.
+    isp:
+      type: string
+      description: Network operator owning the address.
+    asn:
+      type: number
+      description: Origin network number (ASN) that announces the address in BGP, read live from RIPEstat (Team Cymru as fallback).
+    org:
+      type: string
+      description: Organisation named for the network.
+    prefix:
+      type: string
+      description: Announced routing prefix.
+    registered_country:
+      type: string
+      description: Country the address block is registered in, from the registry.
+    registry:
+      type: string
+      description: Regional internet registry.
+    anycast:
+      type: boolean
+      description: True when the address is a listed anycast service address (public DNS resolvers, root servers), or is on a known CDN or DNS anycast network and the databases disagree by country or by over 500 km. An anycast address has no single location.
+    announced_prefix:
+      type: string
+      description: The BGP prefix announced right now that covers the address, from RIPEstat (Team Cymru as fallback).
+    as_holder:
+      type: string
+      description: Registered holder of the origin AS, from RIPEstat (Team Cymru as fallback).
+    rir:
+      type: string
+      description: Regional internet registry that holds the address block (ARIN, RIPE NCC, APNIC, LACNIC, AFRINIC), from RDAP.
+    rir_country:
+      type: string
+      description: Country code the registry records for the address block, from RDAP (Team Cymru's copy of the registry delegation records when RDAP gives none).
+    retrieved_at:
+      type: string
+      description: Date and time the data was read, ISO 8601 UTC. Also stated in words in the answer.
+    range:
+      type: string
+      description: For an address with no public location, the special purpose range it is in.
+    results:
+      type: array
+      description: One entry per address when the question names more than one.
+    sources:
+      type: array
+      description: Every source read, with its address and the time of the read.
+    fetched_at:
+      type: string
+      description: Time of the read, ISO 8601 UTC.
+
+intent_mapping:
+  IP_GEOLOCATION_GENERAL:
+    endpoint: /ip
+    input:
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every address and host name. Do not shorten, summarise or rephrase it."
+      ip:
+        from: ip
+        how: "The IP address named in the question, exactly as written."
+    output:
+      answer: { path: answer }
+      verdict: { path: verdict }
+      ip: { path: ip }
+      country: { path: country }
+      city: { path: city }
+      latitude: { path: latitude, unit: degrees }
+      longitude: { path: longitude, unit: degrees }
+      isp: { path: isp }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - IP_GEOLOCATION_GENERAL

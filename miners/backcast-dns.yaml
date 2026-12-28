@@ -1,0 +1,162 @@
+version: "1"
+kind: miner
+slug: backcast-dns
+protocol: generic
+name: Backcast DNS Records
+base_url: https://backcast-production.up.railway.app
+description: >
+  Says whether a domain name has at least one DNS record of a type, and gives
+  the records. Types are A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV and PTR.
+  It is one live lookup over HTTPS to Cloudflare public DNS, with Google
+  public DNS as the second route if Cloudflare does not answer. The answer
+  is yes only when the answer section holds a record of the type asked. A
+  name that does not exist, or exists with no record of that type, is
+  answered no and says which of the two it is. A name that is an alias gives
+  the records of its target and names the alias. Type CNAME is yes only when
+  the name itself is an alias. Names with an underscore such as _dmarc.example.com
+  work. A web address or an email address is reduced to its host, and an
+  international name is converted. An IP address with PTR is turned into its
+  reverse name. The type can be written loosely, such as mx record, mail
+  servers, name servers or IPv6 address. Every answer lists the records as
+  plain fields, the DNS status, the resolver that answered and the time of
+  the lookup. A result is what public resolvers return now, so a change made
+  in the last minutes may not show yet. If neither resolver answers, one
+  plain sentence says so.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: name must be at most 300 characters
+    param: name
+    property: length
+    value_num: 300
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /dns
+    external_path: /v1/dns/record
+    method: GET
+    description: >
+      DNS_RECORD_LOOKUP_GENERAL. Says whether the lookup of one record type for
+      one name returned at least one record. Takes the name as asked (a domain,
+      a web address, an email address, or an IP address for PTR) and the record
+      type. Returns has_record as true or false, the records, the DNS status
+      word and number, the resolver and the time.
+    intents: [DNS_RECORD_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: name
+            type: string
+            intents: ["*"]
+            description: "Domain name, such as example.com or _dmarc.example.com. At most 300 characters."
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: "DNS record type: A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR."
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: "The complete request in plain words, copied as asked."
+
+input_schema:
+  type: object
+  properties:
+    name:
+      type: string
+      maxLength: 300
+      description: "Domain name, such as example.com."
+    record_type:
+      type: string
+      description: "A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, SRV or PTR."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Yes or no first, then the type, the name and the records found.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the DNS status and on how the name and type were read."
+    has_record:
+      type: boolean
+      description: True when the answer holds at least one record of the type asked.
+    name:
+      type: string
+      description: The cleaned name that was looked up.
+    record_type:
+      type: string
+    record_count:
+      type: integer
+    records:
+      type: array
+      items: { type: object }
+      description: "The records as plain objects: address, host, priority, text, flag and tag, port and target."
+    alias_of:
+      type: string
+      description: The target when the name is an alias that was followed.
+    dns_status:
+      type: string
+      description: "NOERROR, NXDOMAIN, SERVFAIL or REFUSED."
+    dns_status_code:
+      type: integer
+    resolver:
+      type: string
+    as_of:
+      type: string
+    source_name:
+      type: string
+    source_url:
+      type: string
+    fetched_at:
+      type: string
+    limitations:
+      type: array
+      items: { type: string }
+
+intent_mapping:
+  DNS_RECORD_LOOKUP_GENERAL:
+    endpoint: /dns
+    input:
+      name:
+        from: name
+        how: "Copy the domain name exactly as asked, with any underscore part, web address or email address. Do not shorten it."
+      record_type:
+        from: record_type
+        how: "The record type as asked, such as MX or TXT. A loose phrase such as mail servers is fine."
+    output:
+      has_record: { path: has_record }
+      name: { path: name }
+      record_type: { path: record_type }
+      records: { path: records }
+      dns_status: { path: dns_status }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - DNS_RECORD_LOOKUP_GENERAL

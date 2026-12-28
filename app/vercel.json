@@ -1,0 +1,7 @@
+{
+  "git": { "deploymentEnabled": false },
+  "outputDirectory": "site",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": { "api/*.mjs": { "maxDuration": 30, "includeFiles": "{data,lib}/**" } }
+}

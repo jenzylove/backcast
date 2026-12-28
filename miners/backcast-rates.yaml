@@ -1,0 +1,187 @@
+version: "1"
+kind: miner
+slug: backcast-rates
+protocol: generic
+name: Backcast Published Interest Rates
+base_url: https://backcast-production.up.railway.app
+description: >
+  The latest published value of a named interest rate, in annual percent,
+  exactly as its publisher prints it, with the date it is for. Never
+  converted, averaged or estimated. United States: SOFR and its 30, 90 and
+  180 day averages, the effective federal funds rate, OBFR, TGCR and BGCR
+  from the New York Fed; the bank prime loan rate, the federal funds target
+  range, the discount rate, the rate on reserve balances, the overnight
+  reverse repo rate and Treasury yields from 1 month to 30 years (Federal
+  Reserve H.15); the Freddie Mac 15 and 30 year fixed mortgage averages;
+  credit card, 24 month personal loan and 48, 60 and 72 month new car loan
+  rates (Federal Reserve G.19); and the average interest rates on Treasury
+  securities from Treasury Fiscal Data. Also the ECB deposit facility, main
+  refinancing and marginal lending rates and the euro short term rate, the
+  Bank of England Bank Rate and SONIA, the Bank of Canada target for the
+  overnight rate, Bank Rate, prime rate and CORRA, the Riksbank policy rate
+  and the Brazil Selic rate. Also the policy rate of more than forty other
+  central banks, such as the Bank of Japan and the Reserve Bank of
+  Australia (Bank for International Settlements), and the yearly lending,
+  deposit and real interest rate of any country (World Bank). A named past
+  day is answered for that day. A rate that is not carried is refused in
+  one plain sentence that names rates that are.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: rate must be at most 300 characters
+    param: rate
+    property: length
+    value_num: 300
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /rate
+    external_path: /v1/rates/quote
+    method: GET
+    description: >
+      One published interest rate in annual percent, such as SOFR, the US
+      bank prime loan rate, the Freddie Mac 30 year mortgage average, the 10
+      year Treasury yield, the ECB deposit facility rate, SONIA or the Bank
+      of Japan policy rate, the average interest rates on Treasury bills,
+      notes and bonds, and each euro area country's bank lending rates for
+      consumption, house purchase and business loans (ECB, monthly). Returns
+      the rate as published, its name, its publisher, the date it is for and
+      a link to the publisher's page. Several rates named in one question are
+      each given; a list of rates given in the question is read for the term
+      asked; asked in basis points, the answer says both. Add a date to the
+      rate text for a past day.
+    intents: [LOAN_INTEREST_RATE_QUOTE_GENERAL]
+    params:
+      query:
+        required:
+          - name: rate
+            type: string
+            intents: ["*"]
+            description: >-
+              The published rate exactly as asked, with its country or issuer
+              and term when given, such as US bank prime loan rate, 30 day
+              SOFR average, Freddie Mac 15 year fixed mortgage, 2 year
+              Treasury yield, ECB deposit facility rate or Bank of Canada
+              policy rate. Keep any date that was asked. At most 300
+              characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete rate question in plain words, copied word for word
+              as asked, with every country, state, lender, loan kind, term
+              and date in it. The first 800 characters are read.
+          - name: date
+            type: string
+            intents: ["*"]
+            description: >-
+              A past day in the form 2026-12-01, when the rate is wanted for
+              that day rather than the latest.
+
+input_schema:
+  type: object
+  properties:
+    rate:
+      type: string
+      maxLength: 300
+      description: "Which published rate, such as SOFR, US bank prime loan rate or Freddie Mac 30 year fixed mortgage."
+    question:
+      type: string
+      description: "The complete request in plain words."
+    date:
+      type: string
+      description: "Optional past day, such as 2026-12-01."
+  required:
+    - rate
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: The rate, what it is, its date and its publisher, in one sentence.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the kind of source."
+    rate_pct:
+      type: number
+      description: The published interest rate, in percent.
+    rate_name:
+      type: string
+      description: The publisher's own name for the rate.
+    instrument:
+      type: string
+      description: Stable id of the rate.
+    country:
+      type: string
+      description: Country or currency area of the rate.
+    as_of:
+      type: string
+      description: The date the published figure is for.
+    frequency:
+      type: string
+      description: "daily, weekly, monthly, quarterly or yearly."
+    range_low_pct:
+      type: number
+      description: Lower limit, for the federal funds target range only.
+    range_high_pct:
+      type: number
+      description: Upper limit, for the federal funds target range only.
+    publisher:
+      type: string
+      description: Who publishes the rate.
+    source_name:
+      type: string
+      description: The data service read and the series.
+    source_url:
+      type: string
+      description: A page where a person can see the same figure.
+    series:
+      type: string
+      description: The series key at the source.
+    fetched_at:
+      type: string
+      description: When the figure was read.
+    limitations:
+      type: array
+      description: Plain sentences on anything the reader should know, such as a default term taken.
+
+intent_mapping:
+  LOAN_INTEREST_RATE_QUOTE_GENERAL:
+    endpoint: /rate
+    input:
+      rate:
+        from: rate
+        how: "Copy the rate exactly as asked, word for word, with its country or issuer, term and any date. Do not shorten it to a code."
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every country, state, lender, loan kind, term and date. Do not shorten, summarise or rephrase it."
+    output:
+      rate_pct: { path: rate_pct, unit: percent }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - LOAN_INTEREST_RATE_QUOTE_GENERAL

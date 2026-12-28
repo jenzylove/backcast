@@ -1,0 +1,21 @@
+{
+  "name": "backcast",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Answer services for the Telegraph network: what was true at any past hour, from official records.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node scripts/run-tests.mjs",
+    "test:live": "node scripts/run-tests.mjs --live"
+  },
+  "devDependencies": {
+    "viem": "^2.58.15"
+  },
+  "dependencies": {
+    "ethers": "^6.18.0"
+  }
+}

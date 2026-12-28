@@ -1,0 +1,162 @@
+version: "1"
+kind: miner
+slug: backcast-uptime
+protocol: generic
+name: Backcast Uptime Check
+base_url: https://backcast-production.up.railway.app
+description: >
+  Says whether a website answers right now, from a real HTTPS GET made by our
+  own server at the moment of the question. Takes a link such as
+  https://www.bhp.com or a bare name such as bhp.com. It follows up to five
+  redirects and reads the start of the page, within ten seconds in all. Up
+  means the server answered with a status below 500, so a page that asks for a
+  login or blocks automated readers still counts as up. Down means a 5xx
+  status, a refused or cut connection, a certificate that is not accepted, a
+  name that does not resolve, too many redirects or no answer within ten
+  seconds, and the answer names which in plain words. It also gives the status
+  code, the response time in milliseconds, the final address after redirects
+  and the network address reached. Private and local addresses are refused, at
+  the first request and at every redirect. No language model runs while it
+  answers.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: url must be at most 2000 characters
+    param: url
+    property: length
+    value_num: 2000
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /uptime
+    external_path: /v1/uptime/check
+    method: GET
+    description: >
+      Whether one website answers right now, with the status code, the
+      response time, the final address after redirects and, when it is down,
+      the reason in plain words.
+    intents: [SERVER_UPTIME_MONITOR_GENERAL]
+    params:
+      query:
+        optional:
+          - name: url
+            type: string
+            intents: ["*"]
+            description: >-
+              The website to check: a link such as https://www.bhp.com or a
+              bare name such as bhp.com, which is checked over https. Ports 80,
+              443, 8080 and 8443 only. At most 2000 characters.
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked. Used to find
+              the address when url is left out.
+
+input_schema:
+  type: object
+  properties:
+    url:
+      type: string
+      maxLength: 2000
+      description: "Link or host name such as https://www.bhp.com or bhp.com."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of whether the site is up, with the status and time, or the reason it is down.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule: 0.95 when the server answered with a status, 0.9 for a named connection failure, 0.85 for a timeout."
+    up:
+      type: boolean
+      description: Whether the site answered with a status below 500 within ten seconds.
+    status_code:
+      type: [integer, "null"]
+      description: HTTP status of the last answer. Null when no answer came.
+    response_ms:
+      type: integer
+      description: Milliseconds from the first request to the last answer, redirects included.
+    url:
+      type: string
+      description: The address that was checked.
+    final_url:
+      type: string
+      description: The address after redirects.
+    redirects:
+      type: integer
+      description: How many redirects were followed.
+    error_kind:
+      type: [string, "null"]
+      description: "Null when up. Otherwise one of no_such_host, refused, reset, timeout, certificate, tls, server_error, too_many_redirects, private_redirect, bad_redirect, unreachable."
+    error:
+      type: [string, "null"]
+      description: One plain sentence on why the check failed. Null when up.
+    address:
+      type: [string, "null"]
+      description: The network address the last request reached.
+    checked_at:
+      type: string
+      description: Time of the check, ISO 8601 UTC.
+    as_of:
+      type: string
+    source_name:
+      type: string
+    source_url:
+      type: string
+    fetched_at:
+      type: string
+    limitations:
+      type: array
+      items:
+        type: string
+
+intent_mapping:
+  SERVER_UPTIME_MONITOR_GENERAL:
+    endpoint: /uptime
+    input:
+      url:
+        from: url
+        how: "Copy the link or host name exactly as asked, such as https://www.bhp.com."
+      question:
+        from: question
+        how: "The complete request, copied word for word from its first word to its last. Do not shorten, summarise or rephrase it."
+    output:
+      up: { path: up }
+      verdict: { path: verdict }
+      answer: { path: answer }
+      status_code: { path: status_code }
+      response_ms: { path: response_ms }
+      final_url: { path: final_url }
+      error: { path: error }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - SERVER_UPTIME_MONITOR_GENERAL

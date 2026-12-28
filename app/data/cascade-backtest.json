@@ -1,0 +1,352 @@
+{
+ "label": "backtest",
+ "words": "Restore calls the rule would have made 5 minutes into each of 87 past incidents in the feeds, each using only incidents already resolved at that moment, scored against the feed's own resolved time. This is a backtest, kept apart from the live score.",
+ "built_at": "2026-12-27T22:59:36.890Z",
+ "feeds_read": 11,
+ "incidents": 87,
+ "from": "2019-10-21T17:47:57.742Z",
+ "to": "2026-12-24T09:28:05.978Z",
+ "score": {
+  "overall": {
+   "calls": 261,
+   "came_true": 155,
+   "brier": 0.1803,
+   "baseline_brier": 0.2163,
+   "skill": 0.1663
+  },
+  "by_type": {
+   "restore_1440": {
+    "calls": 87,
+    "came_true": 70,
+    "brier": 0.1352,
+    "baseline_brier": 0.1596,
+    "skill": 0.1529
+   },
+   "restore_240": {
+    "calls": 87,
+    "came_true": 53,
+    "brier": 0.1785,
+    "baseline_brier": 0.2455,
+    "skill": 0.2726
+   },
+   "restore_60": {
+    "calls": 87,
+    "came_true": 32,
+    "brier": 0.2273,
+    "baseline_brier": 0.2439,
+    "skill": 0.0682
+   }
+  },
+  "calibration": {
+   "overall": [
+    {
+     "from": 0,
+     "to": 0.1,
+     "calls": 17,
+     "came_true": 2,
+     "mean_probability": 0.0722,
+     "share_true": 0.1176,
+     "words": "Calls made at about 7 percent came true 2 of 17."
+    },
+    {
+     "from": 0.1,
+     "to": 0.2,
+     "calls": 13,
+     "came_true": 0,
+     "mean_probability": 0.1598,
+     "share_true": 0,
+     "words": "Calls made at about 16 percent came true 0 of 13."
+    },
+    {
+     "from": 0.2,
+     "to": 0.3,
+     "calls": 7,
+     "came_true": 3,
+     "mean_probability": 0.2583,
+     "share_true": 0.4286,
+     "words": "Calls made at about 26 percent came true 3 of 7."
+    },
+    {
+     "from": 0.3,
+     "to": 0.4,
+     "calls": 12,
+     "came_true": 4,
+     "mean_probability": 0.3553,
+     "share_true": 0.3333,
+     "words": "Calls made at about 36 percent came true 4 of 12."
+    },
+    {
+     "from": 0.4,
+     "to": 0.5,
+     "calls": 18,
+     "came_true": 11,
+     "mean_probability": 0.4468,
+     "share_true": 0.6111,
+     "words": "Calls made at about 45 percent came true 11 of 18."
+    },
+    {
+     "from": 0.5,
+     "to": 0.6,
+     "calls": 47,
+     "came_true": 19,
+     "mean_probability": 0.5295,
+     "share_true": 0.4043,
+     "words": "Calls made at about 53 percent came true 19 of 47."
+    },
+    {
+     "from": 0.6,
+     "to": 0.7,
+     "calls": 24,
+     "came_true": 16,
+     "mean_probability": 0.6441,
+     "share_true": 0.6667,
+     "words": "Calls made at about 64 percent came true 16 of 24."
+    },
+    {
+     "from": 0.7,
+     "to": 0.8,
+     "calls": 31,
+     "came_true": 21,
+     "mean_probability": 0.7464,
+     "share_true": 0.6774,
+     "words": "Calls made at about 75 percent came true 21 of 31."
+    },
+    {
+     "from": 0.8,
+     "to": 0.9,
+     "calls": 57,
+     "came_true": 46,
+     "mean_probability": 0.8405,
+     "share_true": 0.807,
+     "words": "Calls made at about 84 percent came true 46 of 57."
+    },
+    {
+     "from": 0.9,
+     "to": 1,
+     "calls": 35,
+     "came_true": 33,
+     "mean_probability": 0.9304,
+     "share_true": 0.9429,
+     "words": "Calls made at about 93 percent came true 33 of 35."
+    }
+   ],
+   "by_type": {
+    "restore_1440": [
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "calls": 1,
+      "came_true": 1,
+      "mean_probability": 0.462,
+      "share_true": 1,
+      "words": "Calls made at about 46 percent came true 1 of 1."
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "calls": 12,
+      "came_true": 5,
+      "mean_probability": 0.5466,
+      "share_true": 0.4167,
+      "words": "Calls made at about 55 percent came true 5 of 12."
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "calls": 3,
+      "came_true": 2,
+      "mean_probability": 0.6727,
+      "share_true": 0.6667,
+      "words": "Calls made at about 67 percent came true 2 of 3."
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "calls": 11,
+      "came_true": 9,
+      "mean_probability": 0.7468,
+      "share_true": 0.8182,
+      "words": "Calls made at about 75 percent came true 9 of 11."
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "calls": 26,
+      "came_true": 21,
+      "mean_probability": 0.8503,
+      "share_true": 0.8077,
+      "words": "Calls made at about 85 percent came true 21 of 26."
+     },
+     {
+      "from": 0.9,
+      "to": 1,
+      "calls": 34,
+      "came_true": 32,
+      "mean_probability": 0.931,
+      "share_true": 0.9412,
+      "words": "Calls made at about 93 percent came true 32 of 34."
+     }
+    ],
+    "restore_240": [
+     {
+      "from": 0,
+      "to": 0.1,
+      "calls": 1,
+      "came_true": 1,
+      "mean_probability": 0.091,
+      "share_true": 1,
+      "words": "Calls made at about 9 percent came true 1 of 1."
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "calls": 12,
+      "came_true": 0,
+      "mean_probability": 0.1642,
+      "share_true": 0,
+      "words": "Calls made at about 16 percent came true 0 of 12."
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "calls": 2,
+      "came_true": 1,
+      "mean_probability": 0.2785,
+      "share_true": 0.5,
+      "words": "Calls made at about 28 percent came true 1 of 2."
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "calls": 2,
+      "came_true": 0,
+      "mean_probability": 0.339,
+      "share_true": 0,
+      "words": "Calls made at about 34 percent came true 0 of 2."
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "calls": 4,
+      "came_true": 1,
+      "mean_probability": 0.4623,
+      "share_true": 0.25,
+      "words": "Calls made at about 46 percent came true 1 of 4."
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "calls": 15,
+      "came_true": 12,
+      "mean_probability": 0.642,
+      "share_true": 0.8,
+      "words": "Calls made at about 64 percent came true 12 of 15."
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "calls": 19,
+      "came_true": 12,
+      "mean_probability": 0.7459,
+      "share_true": 0.6316,
+      "words": "Calls made at about 75 percent came true 12 of 19."
+     },
+     {
+      "from": 0.8,
+      "to": 0.9,
+      "calls": 31,
+      "came_true": 25,
+      "mean_probability": 0.8324,
+      "share_true": 0.8065,
+      "words": "Calls made at about 83 percent came true 25 of 31."
+     },
+     {
+      "from": 0.9,
+      "to": 1,
+      "calls": 1,
+      "came_true": 1,
+      "mean_probability": 0.909,
+      "share_true": 1,
+      "words": "Calls made at about 91 percent came true 1 of 1."
+     }
+    ],
+    "restore_60": [
+     {
+      "from": 0,
+      "to": 0.1,
+      "calls": 16,
+      "came_true": 1,
+      "mean_probability": 0.071,
+      "share_true": 0.0625,
+      "words": "Calls made at about 7 percent came true 1 of 16."
+     },
+     {
+      "from": 0.1,
+      "to": 0.2,
+      "calls": 1,
+      "came_true": 0,
+      "mean_probability": 0.107,
+      "share_true": 0,
+      "words": "Calls made at about 11 percent came true 0 of 1."
+     },
+     {
+      "from": 0.2,
+      "to": 0.3,
+      "calls": 5,
+      "came_true": 2,
+      "mean_probability": 0.2502,
+      "share_true": 0.4,
+      "words": "Calls made at about 25 percent came true 2 of 5."
+     },
+     {
+      "from": 0.3,
+      "to": 0.4,
+      "calls": 10,
+      "came_true": 4,
+      "mean_probability": 0.3585,
+      "share_true": 0.4,
+      "words": "Calls made at about 36 percent came true 4 of 10."
+     },
+     {
+      "from": 0.4,
+      "to": 0.5,
+      "calls": 13,
+      "came_true": 9,
+      "mean_probability": 0.4408,
+      "share_true": 0.6923,
+      "words": "Calls made at about 44 percent came true 9 of 13."
+     },
+     {
+      "from": 0.5,
+      "to": 0.6,
+      "calls": 35,
+      "came_true": 14,
+      "mean_probability": 0.5236,
+      "share_true": 0.4,
+      "words": "Calls made at about 52 percent came true 14 of 35."
+     },
+     {
+      "from": 0.6,
+      "to": 0.7,
+      "calls": 6,
+      "came_true": 2,
+      "mean_probability": 0.635,
+      "share_true": 0.3333,
+      "words": "Calls made at about 63 percent came true 2 of 6."
+     },
+     {
+      "from": 0.7,
+      "to": 0.8,
+      "calls": 1,
+      "came_true": 0,
+      "mean_probability": 0.75,
+      "share_true": 0,
+      "words": "Calls made at about 75 percent came true 0 of 1."
+     }
+    ]
+   }
+  },
+  "could_not_check": 0,
+  "words": "Each resolved call is scored with the Brier score: (probability minus outcome) squared, where the outcome is 1 if the call came true and 0 if not. Lower is better; always saying 50 percent scores 0.25. Beside it stands a baseline that always says the share of earlier calls of the same type that came true (smoothed the same way), and the skill score: 1 minus our Brier over the baseline's. Above 0 means the calls beat the baseline. Calls that could not be checked and simulations are never scored."
+ }
+}

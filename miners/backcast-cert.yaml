@@ -1,0 +1,161 @@
+version: "1"
+kind: miner
+slug: backcast-cert
+protocol: generic
+name: Backcast TLS Certificate Check
+base_url: https://backcast-production.up.railway.app
+description: >
+  Says whether the TLS certificate a website serves right now is valid and
+  trusted, read from a real secure handshake made by our own server at the
+  moment of the question. Takes a host name such as google.com, a link, or a
+  host with a mail port such as smtp.gmail.com:465. The answer is true only when
+  the chain is trusted for that exact name and today is inside the certificate
+  dates. When it is not valid the answer says why in one sentence: expired on a
+  date, not valid yet, self signed, issued for another name, or a chain that is
+  not trusted. It also gives the issuer, the valid from and valid to dates, the
+  days left, the names on the certificate and the chain. Revocation is not
+  checked. A host that does not exist or does not answer is refused, never
+  called invalid. Private and local addresses are refused.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: host must be at most 253 characters
+    param: host
+    property: length
+    value_num: 253
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /check
+    external_path: /v1/cert/check
+    method: GET
+    description: >
+      Whether the TLS certificate of one host is valid and trusted right now,
+      with the reason when it is not, the issuer, the dates, the days left and
+      the certificate chain.
+    intents: [SSL_VERIFICATION_CERT]
+    params:
+      query:
+        required:
+          - name: host
+            type: string
+            intents: ["*"]
+            description: >-
+              The host name to check, such as google.com. A link, a name in
+              capitals and a name with a secure port such as smtp.gmail.com:465
+              also work. At most 253 characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  required: [host]
+  properties:
+    host:
+      type: string
+      maxLength: 253
+      description: "Host name such as google.com."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of whether the certificate is valid and trusted, with the issuer and end date or the reason it is not.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule: 0.95 for a finished handshake with a named result, 0.85 for an unnamed trust failure, 0.7 when an earlier read stands in."
+    certificate_valid:
+      type: boolean
+      description: Whether the TLS certificate of the host is currently valid and trusted.
+    host:
+      type: string
+      description: The host name that was checked.
+    reason:
+      type: [string, "null"]
+      description: One plain sentence on why the certificate is not valid. Null when it is valid.
+    subject:
+      type: string
+      description: Name the certificate was issued to.
+    issuer:
+      type: string
+      description: Name of the issuer.
+    valid_from:
+      type: string
+      description: Start of the validity window, ISO 8601 UTC.
+    valid_to:
+      type: string
+      description: End of the validity window, ISO 8601 UTC.
+    days_left:
+      type: number
+      description: Days until the certificate ends, negative when it has ended.
+    names:
+      type: array
+      items:
+        type: string
+      description: Alternative names on the certificate, at most 20.
+    protocol:
+      type: string
+      description: TLS version negotiated.
+    records:
+      type: array
+      items:
+        type: object
+      description: The certificate chain, one record per certificate.
+    as_of:
+      type: string
+      description: Time the answer is for, ISO 8601 UTC.
+    source_name:
+      type: string
+    source_url:
+      type: string
+    fetched_at:
+      type: string
+      description: Time of the handshake, ISO 8601 UTC.
+    limitations:
+      type: array
+      items:
+        type: string
+
+intent_mapping:
+  SSL_VERIFICATION_CERT:
+    endpoint: /check
+    input:
+      host:
+        from: host
+        how: "Copy the host name exactly as asked, such as google.com."
+    output:
+      certificate_valid: { path: certificate_valid }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - SSL_VERIFICATION_CERT

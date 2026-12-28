@@ -1,0 +1,187 @@
+version: "1"
+kind: miner
+slug: backcast-mail
+protocol: generic
+name: Backcast Mail Records
+base_url: https://backcast-production.up.railway.app
+description: >
+  Looks up one DNS record type for an email domain, live, and says whether
+  the lookup succeeded. The scored field lookup_ok is true when the DNS
+  status is NOERROR (0) and false for any other status, such as NXDOMAIN
+  (3), SERVFAIL (2) or REFUSED (5). A domain that exists but holds no record
+  of that type still answers NOERROR, so lookup_ok is true there. A domain
+  that does not exist is an answer with lookup_ok false, not an error.
+  Lookups ask Cloudflare 1.1.1.1 over HTTPS first and Google Public DNS
+  8.8.8.8 as the second route. Record types are DNS types such as MX, TXT,
+  A, AAAA, NS, CAA or SOA, or the mail words DMARC, SPF and DKIM: DMARC is
+  the TXT record at _dmarc.<domain> (never added twice), SPF is the TXT
+  records of the domain, and DKIM is the TXT record at
+  <selector>._domainkey.<domain>, or the domain's own TXT records when no
+  selector is given. The domain can be a bare name, an email address or a
+  link. Every answer also gives the records found and the mail setup of the
+  domain read in the same call: the MX hosts with priority, the SPF rule and
+  included domains, and the DMARC policy with its report addresses.
+  Anything that is not a domain is refused in one plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: domain must be at most 253 characters
+    param: domain
+    property: length
+    value_num: 253
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /mail
+    external_path: /v1/mail/security
+    method: GET
+    description: >
+      Whether the DNS lookup of one record type for an email domain
+      succeeded (status NOERROR), with the records returned, the DNS status
+      word and number, the name and type really looked up, and the MX, SPF
+      and DMARC setup of the domain.
+    intents: [EMAIL_SECURITY_GENERAL]
+    params:
+      query:
+        required:
+          - name: domain
+            type: string
+            intents: ["*"]
+            description: >-
+              Email domain, such as example.com. An email address or a link
+              also works. A name that already starts with _dmarc. or holds a
+              DKIM selector is looked up as given.
+          - name: record_type
+            type: string
+            intents: ["*"]
+            description: >-
+              DNS record type to look up, such as MX, TXT, A, AAAA, NS, CAA
+              or SOA, or DMARC, SPF or DKIM.
+        optional:
+          - name: selector
+            type: string
+            intents: ["*"]
+            description: DKIM selector, when the question names one.
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete email security question in plain words, copied
+              word for word as asked, with every domain, address, record,
+              selector and name in it. The first 2000 characters are read.
+
+input_schema:
+  type: object
+  properties:
+    domain:
+      type: string
+      maxLength: 253
+      description: Email domain, such as example.com.
+    record_type:
+      type: string
+      description: DNS record type, such as MX or TXT, or DMARC, SPF or DKIM.
+    selector:
+      type: string
+      description: DKIM selector, when named.
+    question:
+      type: string
+      description: The complete request in plain words.
+  required: [domain, record_type]
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Yes or No, the record type, the domain and the DNS status first, then what the lookup found.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on which resolver answered and what status it gave."
+    lookup_ok:
+      type: boolean
+      description: Whether the DNS lookup succeeded, DNS status 0 (NOERROR) means yes, any other status means no.
+    dns_status:
+      type: string
+      description: DNS status word, such as NOERROR or NXDOMAIN.
+    dns_status_code:
+      type: integer
+      description: DNS status number, such as 0 or 3.
+    domain:
+      type: string
+      description: The domain as cleaned.
+    record_type:
+      type: string
+      description: The record type as asked.
+    queried_name:
+      type: string
+      description: The DNS name really looked up, such as _dmarc.example.com.
+    queried_type:
+      type: string
+      description: The DNS type really looked up, such as TXT.
+    record_count:
+      type: integer
+    records:
+      type: array
+      items: { type: object }
+      description: The records returned, as plain objects.
+    mx:
+      type: [object, "null"]
+      description: MX hosts with priority, and whether the domain accepts mail.
+    spf:
+      type: [object, "null"]
+      description: The SPF record, its all rule and the included domains.
+    dmarc:
+      type: [object, "null"]
+      description: The DMARC record, policy p, sp, pct and report addresses.
+    as_of:
+      type: string
+      description: Time of the lookup.
+    source_url:
+      type: string
+      description: A link that runs the same lookup on Google Public DNS.
+
+intent_mapping:
+  EMAIL_SECURITY_GENERAL:
+    endpoint: /mail
+    input:
+      domain:
+        from: domain
+        how: "The email domain as asked, such as example.com, or the email address or link it came in."
+      record_type:
+        from: record_type
+        how: "The record type as asked, such as MX, TXT, DMARC, SPF or DKIM. Keep the word as written."
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every domain, address, record and name. Do not shorten, summarise or rephrase it."
+    output:
+      lookup_ok: { path: lookup_ok }
+      dns_status: { path: dns_status }
+      domain: { path: domain }
+      record_type: { path: record_type }
+      records: { path: records }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - EMAIL_SECURITY_GENERAL

@@ -1,0 +1,15 @@
+# The Cascade worker: its own Railway service, never the miner service.
+# Railway: set RAILWAY_DOCKERFILE_PATH=Dockerfile.cascade on that service, mount a volume at /data,
+# set CASCADE_DATA_DIR=/data/cascade. Start command is the CMD below.
+FROM node:24-slim
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
+COPY src/cascade ./src/cascade
+COPY app/package.json ./app/package.json
+COPY app/lib ./app/lib
+COPY app/data ./app/data
+ENV NODE_ENV=production
+ENV CASCADE_DATA_DIR=/data/cascade
+EXPOSE 8090
+CMD ["node", "src/cascade/worker.mjs"]

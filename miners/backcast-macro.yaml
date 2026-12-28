@@ -1,0 +1,169 @@
+version: "1"
+kind: miner
+slug: backcast-macro
+protocol: generic
+name: Backcast Macro Indicators
+base_url: https://backcast-production.up.railway.app
+description: >
+  One yearly figure in percent for a country or a World Bank group of
+  countries, read from the World Bank World Development Indicators. Covers the
+  unemployment rate (series SL.UEM.TOTL.ZS, the modelled estimate based on
+  International Labour Organization data), consumer price inflation, real GDP
+  growth, government debt, trade, tax revenue, spending on health, education
+  and defence, school enrolment, internet use and many more. About one hundred
+  series are named directly and a longer list of World Bank percent series is
+  matched by the words of the request. The value is given exactly as the World
+  Bank publishes it, with the series code, the year it is for and a link to
+  the record. With no year, the latest year that has a value is given. When
+  the year asked is too recent to have a value yet, the latest year is given
+  and the answer says so plainly. A past year the record does not hold is
+  refused with one plain sentence that names the first and last year it does
+  hold. An indicator that is not a World Bank percent series, such as wages or
+  productivity, or a place that cannot be told, is refused in one plain
+  sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: country must be at most 128 characters
+    param: country
+    property: length
+    value_num: 128
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /macro
+    external_path: /v1/macro/indicator
+    method: GET
+    description: >
+      One macroeconomic figure in percent for a country or World Bank group and
+      a year. Takes the indicator, the country as asked and an optional year.
+      Returns the value, the series code, the year the value is for and the
+      source link.
+    intents: [MACRO_ECONOMIC_INDICATOR_GENERAL]
+    params:
+      query:
+        required:
+          - name: indicator
+            type: string
+            intents: ["*"]
+            description: >-
+              The indicator in plain words, such as unemployment rate,
+              inflation, GDP growth, government debt, trade as a share of GDP
+              or health spending. Any World Bank series measured in percent.
+          - name: country
+            type: string
+            intents: ["*"]
+            description: >-
+              The country as asked: a name in any common form, an ISO two or
+              three letter code, or a World Bank group such as the world. At
+              most 128 characters.
+        optional:
+          - name: year
+            type: integer
+            intents: ["*"]
+            description: >-
+              The year, from 1960 to 2100. Leave it out for the latest year
+              that has a value.
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    indicator:
+      type: string
+      description: "The indicator in plain words, such as unemployment rate or inflation."
+    country:
+      type: string
+      maxLength: 128
+      description: "Country name, ISO code or World Bank group."
+    year:
+      type: integer
+      minimum: 1960
+      maximum: 2100
+      description: "Year. Leave out for the latest."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: "One short sentence with the figure, the place, the year and the World Bank series."
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the kind of figure."
+    rate_pct:
+      type: number
+      description: "The value in percent, exactly as the World Bank publishes it."
+    indicator:
+      type: string
+      description: Which indicator the value is for.
+    series_code:
+      type: string
+      description: The World Bank series code.
+    country_name:
+      type: string
+      description: The World Bank name of the place.
+    country_code:
+      type: string
+      description: ISO three letter code, or the World Bank group code.
+    year:
+      type: integer
+      description: The year the value is for.
+    latest:
+      type: boolean
+      description: True when no year was asked and the latest year with a value is given.
+    last_updated:
+      type: string
+      description: The date the World Bank last updated the series.
+    as_of:
+      type: string
+      description: The year the value is for.
+
+intent_mapping:
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: /macro
+    input:
+      indicator:
+        from: indicator
+        how: "Copy the indicator as asked, word for word, for example unemployment rate."
+      country:
+        from: country
+        how: "Copy the country exactly as asked. Do not turn it into a code."
+      year:
+        from: year
+        how: "Pass the year only when one was asked. Leave it out for the latest."
+    output:
+      rate_pct: { path: rate_pct, unit: percent }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - MACRO_ECONOMIC_INDICATOR_GENERAL

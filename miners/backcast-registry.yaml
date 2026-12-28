@@ -1,0 +1,192 @@
+version: "1"
+kind: miner
+slug: backcast-registry
+protocol: generic
+name: Backcast Company Register
+base_url: https://backcast-production.up.railway.app
+description: >
+  Whether a company is active in its official register, with its legal name,
+  register number, jurisdiction, registered address and date of
+  incorporation, read live and never guessed. National registers are read
+  directly for Norway (Brønnøysund), France (INSEE Sirene), Finland (PRH)
+  and Czechia (ARES), by number or by exact legal name, and for the United
+  Kingdom (Companies House) by company number. Any company with an
+  LEI is read from the GLEIF index, by LEI, by its national number or by
+  exact legal name in its country or US state; active there is the entity
+  status, not the LEI renewal status, and a recorded liquidation,
+  bankruptcy, dissolution or merger makes it inactive. A status taken from
+  an LEI record that was not renewed is said to come from a lapsed record,
+  and Wikidata is asked by that exact LEI: an end date recorded there makes
+  the company inactive, with both facts in the answer.
+  A US company is also read from its SEC filer record by CIK. When the national register and the LEI index
+  disagree, the national register is used. Names
+  match only exactly, after folding case, accents and the legal form,
+  wherever the form is written (PJSC Gazprom and Gazprom PJSC, AB Volvo and
+  Aktiebolaget Volvo, S.p.A. and SPA); a town or LEI in brackets is used. A
+  name given without its legal form, a register that leaves the form off,
+  or a short name the register adds after the legal name is matched only
+  when it fits, and the answer says so in a note. When two companies share the
+  name and their statuses differ, no single answer is given. A company that
+  none of the registers read holds gets a plain not found answer that names
+  the registers read and says which register was not read, with found false
+  and active false; it is never called inactive. A company with an LEI is
+  also found by its legal name in another language on the LEI record, and a
+  branch office record is never taken for the company itself. A UK name is
+  matched through its LEI record, then checked in Companies House. Every
+  answer names its register and
+  links to the record.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: company must be at most 256 characters
+    param: company
+    property: length
+    value_num: 256
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /company
+    external_path: /v1/registry/company
+    method: GET
+    description: >
+      One company's register record and whether it is active. Takes the
+      company as a legal name or a number (LEI, Norwegian organisation
+      number, SIREN or SIRET, Finnish business ID, Czech ICO, UK company
+      number, SEC CIK) and the jurisdiction as a country name, an ISO code,
+      a US state or a code such as US-DE. Returns active as true or false,
+      the legal name, the number, the address, the date of incorporation,
+      the register's own status words and a link to the record. When no
+      register read holds the company, the answer says not found, names the
+      registers read, and sets found to false and active to false.
+    intents: [CORPORATE_REGISTRY_LOOKUP_GENERAL]
+    params:
+      query:
+        required:
+          - name: company
+            type: string
+            intents: ["*"]
+            description: >-
+              The company exactly as asked: its full legal name with the legal
+              ending, or its register number or LEI. Keep anything in brackets,
+              such as a town or "(LEI ...)". At most 256 characters.
+          - name: jurisdiction
+            type: string
+            intents: ["*"]
+            description: >-
+              Country or state of registration as asked, such as Norway, FR,
+              United Kingdom, California or US-DE.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  required: [company, jurisdiction]
+  properties:
+    company:
+      type: string
+      maxLength: 256
+      description: "Legal name or register number, such as Equinor ASA, 923609016 or an LEI."
+    jurisdiction:
+      type: string
+      description: "Country or state of registration, such as Norway, FR, California or US-DE."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Whether the company is active, in which register, under which number. For a company no register read holds, that it was not found and which registers were read.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the kind of source and match."
+    legal_name:
+      type: string
+      description: Registered legal name. Null when the company was not found.
+    registration_id:
+      type: string
+      description: "Register number: organisation number, SIREN, business ID, ICO, CIK or LEI. Null when the company was not found."
+    active:
+      type: boolean
+      description: Whether the company is active and in good standing in its register. False when the company was not found.
+    found:
+      type: boolean
+      description: Whether a register record was found for the company. False means not found, which is not a status.
+    jurisdiction:
+      type: string
+      description: Jurisdiction of registration.
+    registered_address:
+      type: string
+      description: Registered address.
+    incorporated:
+      type: string
+      format: date
+      description: Date of incorporation or registration.
+    status_text:
+      type: string
+      description: The register's own status words, or "Not found in the registers read".
+    registry_name:
+      type: string
+      description: The register the answer is read from.
+    lei:
+      type: string
+      description: The company's LEI, when it has one.
+    as_of:
+      type: string
+      description: Date the record is for.
+    source_url:
+      type: string
+      description: Link to the record.
+    records:
+      type: array
+      description: Every register record read for the answer.
+
+intent_mapping:
+  CORPORATE_REGISTRY_LOOKUP_GENERAL:
+    endpoint: /company
+    input:
+      company:
+        from: company
+        how: "Copy the company exactly as asked, word for word, with its legal ending and anything in brackets. If a number or LEI is given, copy it as written."
+      jurisdiction:
+        from: jurisdiction
+        how: "Copy the country or state of registration as asked, such as Norway, GB, California or US-DE."
+    output:
+      legal_name: { path: legal_name }
+      registration_id: { path: registration_id }
+      active: { path: active }
+      jurisdiction: { path: jurisdiction }
+      registered_address: { path: registered_address }
+      incorporated: { path: incorporated }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - CORPORATE_REGISTRY_LOOKUP_GENERAL

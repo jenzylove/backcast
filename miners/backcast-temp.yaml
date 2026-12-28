@@ -1,0 +1,183 @@
+version: "1"
+kind: miner
+slug: backcast-temp
+protocol: generic
+name: Backcast Temperature Now
+base_url: https://backcast-production.up.railway.app
+description: >
+  Current air temperature in a named city, in degrees Celsius and degrees
+  Fahrenheit. Takes a city such as London, a city with its country such as
+  Paris, France, or a US city with its state such as Austin, TX. The city is
+  found with the Open-Meteo place search, preferring a city or town over a
+  county or region and the largest place of that name. The temperature is
+  the MET Norway locationforecast reading of air temperature for the hour
+  nearest now at the city, never averaged and never estimated. Every answer
+  gives the time of the reading in UTC and in local time, and beside it the
+  Open-Meteo current reading as a cross check with the gap in degrees. When
+  MET Norway does not answer, the Open-Meteo reading is given and labelled
+  as such. A
+  request with no city, or a name no place search knows, is refused in one
+  plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_CITY_LENGTH
+    message: city must be at most 120 characters
+    param: city
+    property: length
+    value_num: 120
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /now
+    external_path: /v1/weather/now
+    method: GET
+    description: >
+      Current air temperature in one city, from the MET Norway reading for
+      the hour nearest now at the city. Takes a city name, with its
+      country or US state when given. Returns the temperature in degrees
+      Celsius and degrees Fahrenheit, the place found, the time of the reading
+      in UTC and local time, the Open-Meteo reading as a cross check and the
+      source link.
+    intents: [WEATHER_CHECK_TEMPERATURE]
+    params:
+      query:
+        required:
+          - name: city
+            type: string
+            intents: ["*"]
+            description: >-
+              The city exactly as asked, such as London, Paris, France or
+              Austin, TX. Keep the country or state when the question gives
+              one. At most 120 characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    city:
+      type: string
+      maxLength: 120
+      description: "City name, with its country or US state when given."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the temperature in degrees Celsius and Fahrenheit, the place, the time of the reading and the source.
+    verdict:
+      type: string
+      description: The first sentence of answer.
+    confidence:
+      type: number
+      description: "0.96 MET Norway with the Open-Meteo reading within 1.5 degrees, 0.92 MET Norway with no Open-Meteo reading, 0.88 Open-Meteo 1.5 to 3 degrees away, 0.8 further away, 0.8 Open-Meteo alone when MET Norway did not answer."
+    temperature_c:
+      type: number
+      description: "Current air temperature 2 metres above ground, degrees Celsius, one decimal."
+    temperature_f:
+      type: number
+      description: "The same temperature in degrees Fahrenheit, one decimal."
+    city:
+      type: string
+      description: Name of the place found.
+    region:
+      type: string
+      description: State, province or region of the place.
+    country:
+      type: string
+      description: Country of the place.
+    country_code:
+      type: string
+      description: Two letter country code.
+    latitude:
+      type: number
+    longitude:
+      type: number
+    grid_latitude:
+      type: number
+      description: Latitude of the model grid point read.
+    grid_longitude:
+      type: number
+      description: Longitude of the model grid point read.
+    grid_elevation_m:
+      type: number
+      description: Height of the grid point in metres.
+    timezone:
+      type: string
+      description: Time zone of the place.
+    as_of:
+      type: string
+      description: Time of the reading, ISO 8601 UTC.
+    reading_time_local:
+      type: string
+      description: Time of the reading in local time.
+    check_temperature_c:
+      type: number
+      description: Open-Meteo current temperature, degrees Celsius. Null when it did not answer in time.
+    check_source:
+      type: string
+      description: Where check_temperature_c is from.
+    check_gap_c:
+      type: number
+      description: Gap between temperature_c and check_temperature_c, in degrees Celsius.
+    source_name:
+      type: string
+      description: Name of the source the temperature was read from.
+    source_url:
+      type: string
+      description: Link to the source's documentation page.
+    data_url:
+      type: string
+      description: The exact address read for this answer.
+    fetched_at:
+      type: string
+      description: Time of the read, ISO 8601 UTC.
+    limitations:
+      type: array
+      items:
+        type: string
+      description: Plain sentences about anything that limits this figure.
+
+intent_mapping:
+  WEATHER_CHECK_TEMPERATURE:
+    endpoint: /now
+    input:
+      city:
+        from: location
+        how: "The city named in the question, with its country or US state when the question gives one, such as London, Paris, France or Austin, TX."
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last. Do not shorten, summarise or rephrase it."
+    output:
+      temperature_c: { path: temperature_c, unit: degrees Celsius }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - WEATHER_CHECK_TEMPERATURE

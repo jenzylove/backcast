@@ -1,0 +1,26 @@
+// The Backcast miners registered on Telegraph: registration id, topic, display name and what each one answers.
+// Names and descriptions come from the miner files in miners/backcast-<name>.yaml.
+export const MINERS = [
+  { name: 'grid', id: 7087, topic: 'GRID_POWER_PRICE_GENERAL', display: 'Backcast Power Prices', answers: 'The wholesale price of electricity in a grid zone, for the latest interval or a past one.' },
+  { name: 'asx', id: 7091, topic: 'STOCK_PRICE_ASX_EQUITY', display: 'Backcast ASX Prices', answers: 'The current share price of a company or fund listed on the Australian Securities Exchange.' },
+  { name: 'air', id: 7092, topic: 'AIR_QUALITY_INDEX_GENERAL', display: 'Backcast Air Quality', answers: 'Air quality for a place and a time, from the official measured record.' },
+  { name: 'cap', id: 7122, topic: 'FINANCIAL_DATA_GENERAL', display: 'Backcast Market Value', answers: 'The market value in US dollars of a listed company, a crypto token or a country stock market.' },
+  { name: 'storm', id: 7123, topic: 'STORM_ALERT_GENERAL', display: 'Backcast Storm Risk', answers: 'How likely storm trouble is for a place over the coming hours, from official warnings and forecasts.' },
+  { name: 'fx', id: 7131, topic: 'FX_NOW_CAD, FX_NOW_EUR, FX_NOW_SEK, CURRENCY_EXCHANGE_CONVERT', display: 'Backcast Foreign Exchange', answers: 'Live exchange rates and currency conversion for any national currency.' },
+  { name: 'us', id: 7132, topic: 'STOCK_PRICE_US_EQUITY', display: 'Backcast US Share Prices', answers: 'The current share price in US dollars of a share or fund that trades on a US exchange.' },
+  { name: 'cve', id: 7133, topic: 'CVE_LOOKUP_CVSS', display: 'Backcast CVE Scores', answers: 'The severity score of one published software weakness, from the US national database.' },
+  { name: 'macro', id: 7134, topic: 'MACRO_ECONOMIC_INDICATOR_GENERAL', display: 'Backcast Macro Indicators', answers: 'One yearly economic figure for a country, such as unemployment or inflation, from the World Bank.' },
+  { name: 'weather', id: 7135, topic: 'WEATHER_FORECAST_VERIFY_GENERAL', display: 'Backcast Past Weather', answers: 'The recorded weather for a place on a past day: high, low, rain and conditions.' },
+  { name: 'filings', id: 7136, topic: 'REGULATORY_FILING_MONITOR_GENERAL', display: 'Backcast Filing Count', answers: 'How many regulatory filings a company has made over a period, from the public record.' },
+  { name: 'rates', id: 7137, topic: 'LOAN_INTEREST_RATE_QUOTE_GENERAL', display: 'Backcast Published Interest Rates', answers: 'The latest published value of a named interest rate, as its publisher prints it.' },
+  { name: 'dns', id: 7153, topic: 'DNS_RECORD_LOOKUP_GENERAL', display: 'Backcast DNS Records', answers: 'Whether a domain name has a DNS record of a given type, and the records themselves.' },
+  { name: 'mail', id: 7154, topic: 'EMAIL_SECURITY_GENERAL', display: 'Backcast Mail Records', answers: 'The mail records of a domain: where its email goes and the rules that protect it.' },
+  { name: 'cert', id: 7155, topic: 'SSL_VERIFICATION_CERT', display: 'Backcast TLS Certificate Check', answers: 'Whether the certificate a website serves right now is valid and trusted.' },
+  { name: 'registry', id: 7156, topic: 'CORPORATE_REGISTRY_LOOKUP_GENERAL', display: 'Backcast Company Register', answers: 'Whether a company is active in its official register, with its legal name and address.' },
+  { name: 'triage', id: 7157, topic: 'VULNERABILITY_TRIAGE_GENERAL', display: 'Backcast Vulnerability Triage', answers: 'How urgent one published software weakness is, from three public records.' },
+  { name: 'crypto', id: 7353, topic: 'CRYPTO_PRICE_USD', display: 'Backcast Crypto Prices', answers: 'The live price of a crypto token in US dollars, from two exchanges.' },
+  { name: 'temp', id: 7354, topic: 'WEATHER_CHECK_TEMPERATURE', display: 'Backcast Temperature Now', answers: 'The temperature in a place right now, from the Norwegian weather service with a second model as a check.' },
+  { name: 'ipgeo', id: 7355, topic: 'IP_GEOLOCATION_GENERAL', display: 'Backcast IP Geolocation', answers: 'Where an internet address is, and who runs it, from three databases and the address registries.' },
+  { name: 'validator', id: 7356, topic: 'VALIDATOR_PERFORMANCE_VERIFY_GENERAL', display: 'Backcast Validator Performance', answers: 'How an Ethereum validator is doing, read from the beacon chain.' },
+  { name: 'uptime', id: 7407, topic: 'SERVER_UPTIME_MONITOR_GENERAL', display: 'Backcast Uptime Check', answers: 'Whether a website answers right now, from a real visit made at the moment of the question.' },
+];

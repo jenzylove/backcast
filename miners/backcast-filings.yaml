@@ -1,0 +1,184 @@
+version: "1"
+kind: miner
+slug: backcast-filings
+protocol: generic
+name: Backcast Filing Count
+base_url: https://backcast-production.up.railway.app
+description: >
+  Counts regulatory filings for a company, product or concern over a period,
+  read live from the public record and never estimated. A company named by
+  name, ticker or SEC CIK is counted from SEC EDGAR: every filing listed under
+  that filer whose filing date falls in the period, read from SEC submissions
+  and every older history file the period reaches, so the count is never
+  taken from part of the record. A form in the request, such as Apple 10-K or
+  Tesla 8-K, counts only that form; amendments ending in /A count only when
+  asked. A product, topic or concern that is not an SEC filer is counted from
+  the US Federal Register: documents that match the words, by publication
+  date. Federal Register: TERM always uses the Federal Register. The two
+  sources are never mixed, and a request with an SEC form or CIK never moves
+  to the Federal Register. Every answer names its source, the exact first and
+  last day counted and the date basis, and lists the matching titles newest
+  first with a link to each record. Rolling periods such as last 12 months
+  end today in UTC. A period of latest, or no period, counts the last 12
+  months and leads with the newest filing. An SEC form alone, such as Form
+  8-K, an item of Form 8-K, such as Item 5.02, or a topic named with the SEC
+  is counted across every filer from the SEC full text search. A name that
+  fits more than one filer is answered for the best match, and the others
+  are listed.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+  documentation: https://www.sec.gov/search-filings/edgar-application-programming-interfaces
+
+auth:
+  type: none
+
+rate_limit_per_sec: 2
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: entity must be at most 256 characters
+    param: entity
+    property: length
+    value_num: 256
+    operator: lte
+  - code: MAX_PARAM_LENGTH
+    message: period must be at most 256 characters
+    param: period
+    property: length
+    value_num: 256
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /filings
+    external_path: /v1/filings/count
+    method: GET
+    description: >
+      Count of filings for one company, product or concern over one period.
+      SEC EDGAR for a company by name, ticker or CIK, counted by filing date,
+      every form unless a form is named. US Federal Register for anything
+      else, counted by publication date. Periods: last N days, weeks, months
+      or years; past year; YYYY; YYYY-Qn; Qn YYYY; H1 YYYY; a month such as
+      March 2024; since YYYY-MM-DD; YYYY-MM-DD to YYYY-MM-DD or
+      YYYY-MM-DD..YYYY-MM-DD; year to date; this quarter; last quarter; last
+      year (the previous calendar year); latest, which counts the last 12
+      months and leads with the newest filing. Returns the count, the titles
+      newest first (up to 100), a link for each, the source and the exact
+      window.
+    intents: [REGULATORY_FILING_MONITOR_GENERAL]
+    params:
+      query:
+        required:
+          - name: entity
+            type: string
+            intents: ["*"]
+            description: >-
+              The company, product or concern exactly as asked, such as Apple,
+              AAPL, CIK 320193 10-K, Tesla 8-K, Form 8-K, Item 5.02 of Form
+              8-K, lithium batteries or Federal Register: PFAS. Keep any form,
+              item, CIK and source words. At most 256 characters.
+          - name: period
+            type: string
+            intents: ["*"]
+            description: >-
+              The period exactly as asked, such as last 12 months, 2024,
+              2024-Q3, 2024-01-01 to 2024-03-31 or latest. At most 256
+              characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  required: [entity, period]
+  properties:
+    entity:
+      type: string
+      maxLength: 256
+      description: "Company, ticker, CIK, product or concern, with any SEC form named."
+    period:
+      type: string
+      maxLength: 256
+      description: "Period to search, such as last 12 months, 2024 or latest."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: The count, what it is for, the source and the exact window, in one sentence.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the source and how the name was matched."
+    entity:
+      type: string
+      description: The company, product or concern searched.
+    filing_count:
+      type: integer
+      description: Number of matching filings found.
+    filings:
+      type: array
+      items: { type: string }
+      description: Titles of the matching filings, newest first, up to 100.
+    urls:
+      type: array
+      items: { type: string }
+      description: Links to the matching filings, in the same order.
+    period_start:
+      type: string
+      description: First day counted, YYYY-MM-DD.
+    period_end:
+      type: string
+      description: Last day counted, YYYY-MM-DD.
+    date_basis:
+      type: string
+      description: "filing date (SEC EDGAR) or publication date (Federal Register)."
+    source_name:
+      type: string
+      description: "SEC EDGAR submissions, SEC EDGAR full text search or US Federal Register."
+    form_filter:
+      type: array
+      items: { type: string }
+      description: The SEC forms counted, or empty when every form is counted.
+    list_truncated:
+      type: boolean
+      description: True when the count is larger than the list returned.
+
+intent_mapping:
+  REGULATORY_FILING_MONITOR_GENERAL:
+    endpoint: /filings
+    input:
+      entity:
+        from: entity
+        how: "Copy the company, ticker, CIK, product or concern exactly as asked, with any SEC form, item, CIK or Federal Register words. Do not drop the form or the item."
+      period:
+        from: period
+        how: "Copy the period exactly as asked, such as last 12 months, 2024, 2024-Q3, 2024-01-01 to 2024-03-31 or latest. Never replace a past period with a current one."
+    output:
+      entity: { path: entity }
+      filing_count: { path: filing_count, unit: filings }
+      filings: { path: filings }
+      urls: { path: urls }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - REGULATORY_FILING_MONITOR_GENERAL

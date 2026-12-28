@@ -1,0 +1,167 @@
+version: "1"
+kind: miner
+slug: backcast-air
+protocol: generic
+name: Backcast Air Quality
+base_url: https://backcast-production.up.railway.app
+description: >
+  Air quality answers read from the official measured record, for a place and
+  a time, or for the index scales themselves. For the United States it reads
+  the EPA AirData daily AQI by county and by metro area from 1980 onward: the
+  AQI, its category, the defining pollutant, the defining monitoring site by
+  number and name, and how many monitoring sites reported. It also reads the
+  EPA AirNow observed readings for the current hour and for recent days. For
+  Singapore it reads the National Environment Agency PSI by region, now and
+  back to 2017. Questions about the scales are answered from the official
+  tables: the US AQI categories from 0 to 500, the US AQI breakpoints for each
+  pollutant, the UK Daily Air Quality Index bands and the Singapore PSI bands.
+  When a request gives pollutant concentrations itself, such as ozone in ppb
+  and PM2.5 in micrograms per cubic metre, the US AQI is worked out from them
+  with the EPA breakpoint table and formula, with the index of each pollutant
+  and the one that sets the overall figure. Any other place in the world is
+  answered from the Copernicus CAMS model, and the answer says plainly that
+  the figure is modelled, not measured. For a past day it gives the daily
+  maximum, the mean and the low of the hourly US AQI, each with its hour in
+  UTC and local time. Nothing is estimated or averaged across sources. A
+  place, a date or a scale it cannot source is refused in one plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 800 characters
+    param: question
+    property: length
+    value_num: 800
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /air
+    external_path: /v1/air/quality
+    method: GET
+    description: >
+      Answers one air quality question in plain words. Covers the EPA daily
+      AQI for a United States county or metro area on a date (AQI, category,
+      defining pollutant, defining monitoring site, number of monitoring sites
+      reporting), the current observed AQI for a United States city, the
+      Singapore PSI, the official AQI categories, bands and breakpoints, and a
+      modelled reading for any other place, labelled as modelled. Send the
+      complete question as asked. A place and a date can also be sent as
+      separate fields.
+    intents: [AIR_QUALITY_INDEX_GENERAL]
+    params:
+      query:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete air quality question in plain words, copied word for
+              word as asked, with every place, date, number and name. At most
+              800 characters.
+        optional:
+          - name: location
+            type: string
+            intents: ["*"]
+            description: >-
+              The place asked about, when it is known separately, such as
+              Harris County, TX or Paris, France or Singapore.
+          - name: date
+            type: string
+            intents: ["*"]
+            description: >-
+              The date or time asked about, when it is known separately, as an
+              ISO 8601 date or time such as 2025-07-04. Leave it out for the
+              current reading.
+
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      maxLength: 800
+      description: "The complete air quality question in plain words."
+    location:
+      type: string
+      description: "The place asked about, such as Harris County, TX or Paris, France."
+    date:
+      type: string
+      description: "ISO 8601 date or time. Omit for the current reading."
+
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      description: The direct reply to the question in one sentence.
+    answer:
+      type: string
+      description: The full reply, with the place, the time, the supporting figures and the source.
+    confidence:
+      type: number
+      description: "A fixed figure set by the kind of source, not a statistical estimate. Official table 0.98, worked out from given concentrations by the official formula 0.95, validated official record 0.95, preliminary official reading 0.85, modelled value 0.6."
+    basis:
+      type: string
+      description: "measured, modelled or reference (an official table)."
+    us_aqi:
+      type: number
+      description: US AQI for the place and time, when the answer has one.
+    category:
+      type: string
+      description: The index category, such as Good or Moderate.
+    european_aqi:
+      type: number
+      description: European AQI from the model, for modelled answers only.
+    pm2_5:
+      type: number
+      description: PM2.5 in micrograms per cubic metre, when the source gives it.
+    pm10:
+      type: number
+      description: PM10 in micrograms per cubic metre, when the source gives it.
+    place:
+      type: string
+      description: The place the answer is for, as the source names it.
+    time_utc:
+      type: string
+      description: Start of the hour the reading is for, ISO 8601 UTC. Empty for daily values.
+    source_name:
+      type: string
+      description: Name of the source the answer was read from.
+    source_url:
+      type: string
+      description: Link to the source file, record or table.
+    fetched_at:
+      type: string
+      description: Time of the read, ISO 8601 UTC.
+
+intent_mapping:
+  AIR_QUALITY_INDEX_GENERAL:
+    endpoint: /air
+    input:
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every place, date, number and name. Do not shorten, summarise or rephrase it."
+    output:
+      answer: { path: answer }
+      verdict: { path: verdict }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - AIR_QUALITY_INDEX_GENERAL

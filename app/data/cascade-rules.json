@@ -1,0 +1,39 @@
+{
+  "about": "The rules Backcast uses to write its calls when a provider's own status page shows a new incident. Every call is a yes or no claim with a probability and a deadline, written once and never changed. This file is the whole rule set: nothing else goes into a probability.",
+  "trigger": {
+    "words": "A call set is written the first time Backcast sees an incident that is still open, was updated in the last 48 hours, and touches a role some listed company leans on: the front door of its website, its name lookups (DNS) or its email.",
+    "updated_within_hours": 48
+  },
+  "restore": {
+    "words": "Restore calls say the provider marks the incident resolved within 1 hour, 4 hours and 24 hours of the call. The probability is the share of past incidents in the same feed that were resolved in that time, counted only among past incidents that had already lasted as long as this one has when the call is made. The count is smoothed as (resolved in time + 1) / (past incidents + 2), so a small count never gives 0 or 1. The narrowest group with at least 8 past incidents is used, in this order: same provider, same role and same impact level; same provider and same role; same provider; every provider, same role; every provider.",
+    "horizons_minutes": [60, 240, 1440],
+    "min_sample": 8,
+    "grace_minutes": 120
+  },
+  "dark": {
+    "words": "Dark calls say that a company's website fails a live check while the incident is open. They are written for the 5 largest companies by market value that stand on the provider in a role that reaches the website (front door or name lookups). A site is checked once before the call: a site already failing gets no call. While the incident is open, and for at most 24 hours, the site is checked every 5 minutes through the uptime miner, and once more after. The call comes true when two checks in a row fail. If the checks do not cover the window, at least one in every 30 minutes, the call is marked could not be checked and left out of the score. Email is not called: it needs a mail server check our checker does not make.",
+    "roles": ["front", "dns"],
+    "top_companies_per_role": 5,
+    "window_hours": 24,
+    "check_every_minutes": 5,
+    "fails_in_a_row": 2,
+    "max_gap_minutes": 30,
+    "base": {
+      "front": { "critical": 0.45, "major": 0.3, "minor": 0.12, "none": 0.05, "unknown": 0.15 },
+      "dns": { "critical": 0.4, "major": 0.25, "minor": 0.1, "none": 0.04, "unknown": 0.12 }
+    },
+    "modifiers": [
+      { "when": "second_provider", "times": 0.3, "words": "The company's own records show a second provider in the same role, which can carry it while one fails." },
+      { "when": "elsewhere", "times": 0.5, "words": "The incident names only places outside Australia." },
+      { "when": "no_place", "times": 0.8, "words": "The incident names no place, so it may or may not reach Australia." }
+    ],
+    "floor": 0.02,
+    "ceiling": 0.9
+  },
+  "not_called": {
+    "announcement": "Calls that a company posts an ASX announcement about the outage are not made: the announcements source needs an account or breaks automated readers, so the outcome could not be checked fairly."
+  },
+  "score": {
+    "words": "Each resolved call is scored with the Brier score: (probability minus outcome) squared, where the outcome is 1 if the call came true and 0 if not. Lower is better; always saying 50 percent scores 0.25. Beside it stands a baseline that always says the share of earlier calls of the same type that came true (smoothed the same way), and the skill score: 1 minus our Brier over the baseline's. Above 0 means the calls beat the baseline. Calls that could not be checked and simulations are never scored."
+  }
+}

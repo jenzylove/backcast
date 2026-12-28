@@ -1,0 +1,141 @@
+version: "1"
+kind: miner
+slug: backcast-cap
+protocol: generic
+name: Backcast Market Value
+base_url: https://backcast-production.up.railway.app
+description: >
+  Market capitalisation in US dollars for a listed company, a crypto token or
+  the whole stock market of a country, read from primary public sources and
+  never guessed. A country's stock market, such as the stock market of Kenya
+  or the Nigerian stock market, is the World Bank's published
+  value of listed domestic companies for the latest year or a named year. A
+  token such as Bitcoin, ETH or Solana is the live value from a public market
+  data service, with a second service read as a cross check when it answers
+  in time. A company listed in the United States is the share count on the
+  cover of its latest quarterly or annual filing times the latest share
+  price, every listed share class priced at its own price, with the inputs
+  and their dates shown. A share class that does not trade is counted at the
+  price of the traded class, and the answer says so and also gives the value
+  of the traded classes alone. A company listed on the
+  Australian Securities Exchange is the exchange's own figure, converted at
+  the European Central Bank reference rate. Every answer names the source and
+  the date of the figure, and an asset that is not covered is refused in one
+  plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 30
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: asset must be at most 256 characters
+    param: asset
+    property: length
+    value_num: 256
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /cap
+    external_path: /v1/cap/value
+    method: GET
+    description: >
+      Market capitalisation in US dollars for one company, token or whole
+      stock market. Takes the asset as asked, such as Apple, AAPL, Bitcoin,
+      BHP on the ASX, or Tanzania's listed domestic stock market. Returns the
+      value in US dollars, what the figure is, its date and the source link.
+    intents: [FINANCIAL_DATA_GENERAL]
+    params:
+      query:
+        required:
+          - name: asset
+            type: string
+            intents: ["*"]
+            description: >-
+              The company, token or market exactly as asked, such as Apple,
+              MSFT, Bitcoin, Commonwealth Bank of Australia, or Tanzania's
+              listed domestic stock market. Keep any year that was asked. At
+              most 256 characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    asset:
+      type: string
+      maxLength: 256
+      description: "Company, token or market, such as Apple, Bitcoin or Tanzania's listed domestic stock market."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the market value, what it covers, its date and the source.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "From 0 to 1, set by a fixed rule on the kind of source."
+    asset:
+      type: string
+      description: The company, token or market the figure is for.
+    kind:
+      type: string
+      description: "company, token or market."
+    market_cap_usd:
+      type: number
+      description: Market capitalisation in US dollars.
+    volume_24h_usd:
+      type: number
+      description: "Trading volume over the last 24 hours in US dollars. Given for tokens. Empty for companies and whole stock markets."
+    metrics:
+      type: string
+      description: "The other figures the answer reports, as written."
+    as_of:
+      type: string
+      description: Date or time the figure is for.
+    basis:
+      type: string
+      description: "published when a source publishes this exact figure, computed when it is the share count times the price."
+
+intent_mapping:
+  FINANCIAL_DATA_GENERAL:
+    endpoint: /cap
+    input:
+      asset:
+        from: asset
+        how: "Copy the company, token or market exactly as asked, word for word, with any country, exchange or year. Do not shorten it or turn it into a ticker."
+    output:
+      asset: { path: asset }
+      market_cap_usd: { path: market_cap_usd, unit: USD }
+      metrics: { path: metrics }
+      as_of: { path: as_of }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - FINANCIAL_DATA_GENERAL

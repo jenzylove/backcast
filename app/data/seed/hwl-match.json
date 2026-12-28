@@ -1,0 +1,113 @@
+{
+ "compared_at": "2026-12-25T13:36:48.551Z",
+ "named_by_records": 50,
+ "official_list": 62,
+ "on_official_list": 35,
+ "named_not_on_list": [
+  {
+   "agency": "Attorney-General's Department",
+   "contracts": 30,
+   "running": false
+  },
+  {
+   "agency": "Australian Building and Construction Commission",
+   "contracts": 4,
+   "running": false
+  },
+  {
+   "agency": "Department of Employment, Skills, Small and Family Business",
+   "contracts": 5,
+   "running": false
+  },
+  {
+   "agency": "Department of Agriculture",
+   "contracts": 5,
+   "running": false
+  },
+  {
+   "agency": "Administrative Appeals Tribunal",
+   "contracts": 8,
+   "running": false
+  },
+  {
+   "agency": "Parliamentary Budget Office",
+   "contracts": 4,
+   "running": true
+  },
+  {
+   "agency": "Australian Transaction Reports and Analysis Centre",
+   "contracts": 1,
+   "running": false
+  },
+  {
+   "agency": "National Capital Authority",
+   "contracts": 5,
+   "running": false
+  },
+  {
+   "agency": "Australian National Audit Office",
+   "contracts": 2,
+   "running": false
+  },
+  {
+   "agency": "Office of the Director of Public Prosecutions",
+   "contracts": 1,
+   "running": true
+  },
+  {
+   "agency": "National Recovery and Resilience Agency",
+   "contracts": 1,
+   "running": false
+  },
+  {
+   "agency": "Austrade",
+   "contracts": 2,
+   "running": false
+  },
+  {
+   "agency": "Australian Fisheries Management Authority",
+   "contracts": 1,
+   "running": false
+  },
+  {
+   "agency": "Department of the Senate",
+   "contracts": 1,
+   "running": false
+  },
+  {
+   "agency": "Inspector-General of Taxation",
+   "contracts": 1,
+   "running": true
+  }
+ ],
+ "official_not_found": [
+  "AgriFutures Australia",
+  "Airservices Australia",
+  "Australian Broadcasting Corporation",
+  "Australian Commission for Law Enforcement Integrity",
+  "Australian Curriculum, Assessment and Reporting Authority",
+  "Australian Digital Health Agency",
+  "Australian Institute of Health and Welfare",
+  "Australian National University",
+  "Australian Pesticides and Veterinary Medicines Authority",
+  "Australian Postal Corporation",
+  "Civil Aviation Safety Authority",
+  "Comcare",
+  "Commonwealth Grants Commission",
+  "CSIRO",
+  "Defence Housing Australia",
+  "Export Finance Australia",
+  "Grains Research and Development Corporation",
+  "Hearing Australia",
+  "National Disability Insurance Agency",
+  "National Gallery of Australia",
+  "National Transport Commission",
+  "Northern Australia Infrastructure Facility",
+  "Office of Chemical Safety",
+  "Regional Investment Corporation",
+  "Reserve Bank of Australia",
+  "Torres Strait Regional Authority",
+  "WSA Co Limited"
+ ],
+ "found_running_on_day": 27
+}

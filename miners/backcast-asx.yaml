@@ -1,0 +1,142 @@
+version: "1"
+kind: miner
+slug: backcast-asx
+protocol: generic
+name: Backcast ASX Prices
+base_url: https://backcast-production.up.railway.app
+description: >
+  Current share price of a company or fund listed on the Australian Securities
+  Exchange, in Australian dollars, read from the exchange's own public price
+  feed and never estimated. Takes a share code such as BHP, CBA, CSL, NAB or
+  WBC, a code written as BHP.AX or ASX:BHP, or a company name such as
+  Commonwealth Bank or Westpac. Covers more than 1,800 listed companies, plus
+  exchange traded funds by code. Every answer gives the last traded price, the
+  time of that trade in Sydney time and in UTC, whether the market is open or
+  closed by the exchange's own trading calendar, the previous close and the
+  source link. ASX public prices are about 20 minutes delayed while the market
+  is open, and the answer says so. A security that is not listed on the ASX is
+  refused in one plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 20
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: ticker must be at most 120 characters
+    param: ticker
+    property: length
+    value_num: 120
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /price
+    external_path: /v1/asx/price
+    method: GET
+    description: >
+      Current share price in Australian dollars for one security listed on the
+      Australian Securities Exchange. Takes a share code such as BHP, CBA, CSL,
+      NAB or WBC, or a company name. Returns the last traded price, the time of
+      that trade, the market state, the previous close and the source link.
+    intents: [STOCK_PRICE_ASX_EQUITY]
+    params:
+      query:
+        required:
+          - name: ticker
+            type: string
+            intents: ["*"]
+            description: >-
+              The ASX share code exactly as asked, such as BHP, CBA, CSL, NAB
+              or WBC. A code written as BHP.AX or ASX:BHP and a company name
+              such as Commonwealth Bank also work. At most 120 characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+
+input_schema:
+  type: object
+  properties:
+    ticker:
+      type: string
+      maxLength: 120
+      description: "ASX share code such as BHP or CBA, or a company name."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the price, the security, the time of the trade, the market state and the source.
+    price_aud:
+      type: number
+      description: "Last traded price on the ASX in Australian dollars."
+    ticker:
+      type: string
+      description: The ASX share code the price is for.
+    name:
+      type: string
+      description: The name of the company or fund.
+    as_of:
+      type: string
+      description: Time of the last trade, ISO 8601 UTC.
+    market_state:
+      type: string
+      description: "open or closed, by the exchange's own trading calendar."
+    previous_close_aud:
+      type: number
+      description: Closing price of the previous session in Australian dollars.
+    change_percent:
+      type: number
+      description: Change from the previous close, in percent.
+    currency:
+      type: string
+      description: Currency of price_aud. Always AUD.
+    delayed_minutes:
+      type: number
+      description: Usual delay of public ASX prices while the market is open, in minutes.
+    source_name:
+      type: string
+      description: Name of the source the price was read from.
+    source_url:
+      type: string
+      description: Link to the source record for this security.
+    calendar_url:
+      type: string
+      description: Link to the exchange's published trading calendar.
+    fetched_at:
+      type: string
+      description: Time of the read, ISO 8601 UTC.
+
+intent_mapping:
+  STOCK_PRICE_ASX_EQUITY:
+    endpoint: /price
+    input:
+      ticker:
+        from: ticker
+        how: "Copy the ASX share code exactly as asked, such as BHP, CBA, CSL, NAB or WBC."
+    output:
+      price_aud: { path: price_aud, unit: Australian dollars }
+
+semantics:
+  signal_mapping:
+    label_field: ticker
+    reason_field: answer
+  supported_intents:
+    - STOCK_PRICE_ASX_EQUITY

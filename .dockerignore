@@ -1,0 +1,14 @@
+node_modules
+.git
+test
+docs
+scripts
+.env*
+
+# The app stays out of every image except what the Cascade worker needs (lib and data). The miner image copies
+# only src and miners, so these never reach it.
+app/*
+!app/lib
+!app/data
+!app/package.json
+data

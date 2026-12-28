@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Backcast · Proof</title>
+<meta name="description" content="The miners behind Backcast on Telegraph, a live run, the law firm replay and the provider watch, every figure read live." />
+<meta name="theme-color" content="#121312" />
+<link rel="icon" href="/logo.svg" type="image/svg+xml" />
+<link rel="preload" href="/fonts/geologica-wght.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/landing.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/proof.css" />
+</head>
+<body class="app proof">
+
+<header class="bar solid" id="bar">
+  <a class="brand" href="/" aria-label="Backcast home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ecebe5" stroke-width="1.6" stroke-linecap="round"><path d="M16 5v23"/><path d="M4 28h24"/><path d="M16 5 6 28M16 5l5 23M16 5l10 23M16 5l-5 23" stroke-width="1"/></g><circle cx="16" cy="5" r="3.2" fill="#ff4436"/></svg>
+    <span>Backcast</span>
+  </a>
+  <nav aria-label="Views" id="tabs">
+    <a href="/app#/check">Check a business</a>
+    <a href="/app#/provider">Strike a provider</a>
+    <a href="/app#/replay">Replay</a>
+    <a href="/app#/live">Live</a>
+    <a href="/proof" aria-current="page">Proof</a>
+  </nav>
+  <button class="menu-btn" type="button" aria-expanded="false">Views</button>
+  <a class="btn btn-line" href="/#how">How it works</a>
+</header>
+
+<main id="main">
+  <div class="v-head pr-head">
+    <p class="v-kick mono">Proof</p>
+    <h1 class="v-h">Every figure, read live.</h1>
+    <p class="goal">The miners behind Backcast on Telegraph, a live run you can start, the law firm replay and the provider watch.</p>
+    <nav class="pr-jump" aria-label="On this page">
+      <a href="#miners">The miners</a><a href="#run">A live run</a><a href="#replay">The replay</a><a href="#watch">The watch</a>
+    </nav>
+  </div>
+
+  <section class="pr-sec" id="miners">
+    <div class="pr-title"><h2>The miners on Telegraph</h2><p>Telegraph tests every miner in every round and ranks it. These are the Backcast miners and their record.</p></div>
+    <div id="pr-miners"><div class="fp-wait"><span class="pulse" aria-hidden="true"></span><span>Reading the board on Telegraph</span></div></div>
+  </section>
+
+  <section class="pr-sec" id="run">
+    <div class="pr-title"><h2>A live run</h2><p>Tap a sample. Every question Backcast asks for it, the miner that answered, how long it took and the record it returned.</p></div>
+    <div class="chips" id="pr-chips" aria-label="Samples"></div>
+    <div id="pr-run" aria-live="polite"></div>
+  </section>
+
+  <section class="pr-sec" id="replay">
+    <div class="pr-title"><h2>The replay</h2><p>A real hack, replayed with only the records that were public before it.</p></div>
+    <div id="pr-replay"><div class="fp-wait"><span class="pulse" aria-hidden="true"></span><span>Opening the replay</span></div></div>
+  </section>
+
+  <section class="pr-sec" id="watch">
+    <div class="pr-title"><h2>The watch</h2><p>Backcast reads the providers' own status pages and keeps every incident that touched a front door, name lookups or email.</p></div>
+    <div id="pr-watch"><div class="fp-wait"><span class="pulse" aria-hidden="true"></span><span>Reading the status pages</span></div></div>
+  </section>
+</main>
+
+<footer class="app-foot">
+  <span>Backcast · the record of who stands on whom in Australia</span>
+  <span><a href="/">Home</a> · <a href="/#faq">Questions</a></span>
+</footer>
+
+<script type="module" src="/js/proof.js"></script>
+</body>
+</html>

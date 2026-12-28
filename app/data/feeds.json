@@ -1,0 +1,156 @@
+{
+ "probed_at": "2026-12-26T10:08:09.932Z",
+ "feeds": [
+  {
+   "provider": "cloudflare",
+   "name": "Cloudflare",
+   "kind": "statuspage",
+   "url": "https://www.cloudflarestatus.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "akamai",
+   "name": "Akamai",
+   "kind": "statuspage",
+   "url": "https://www.akamaistatus.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "vercel",
+   "name": "Vercel",
+   "kind": "statuspage",
+   "url": "https://www.vercel-status.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "netlify",
+   "name": "Netlify",
+   "kind": "statuspage",
+   "url": "https://www.netlifystatus.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "imperva",
+   "name": "Imperva",
+   "kind": "statuspage",
+   "url": "https://status.imperva.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "godaddy",
+   "name": "GoDaddy",
+   "kind": "statuspage",
+   "url": "https://status.godaddy.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "webflow",
+   "name": "Webflow",
+   "kind": "statuspage",
+   "url": "https://status.webflow.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "hubspot",
+   "name": "HubSpot",
+   "kind": "statuspage",
+   "url": "https://status.hubspot.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "shopify",
+   "name": "Shopify",
+   "kind": "statuspage",
+   "url": "https://www.shopifystatus.com/api/v2/incidents.json",
+   "incidents_seen": 50
+  },
+  {
+   "provider": "googleworkspace",
+   "name": "Google Workspace",
+   "kind": "google",
+   "url": "https://www.google.com/appsstatus/dashboard/incidents.json",
+   "incidents_seen": 29
+  },
+  {
+   "provider": "aws",
+   "name": "Amazon Web Services",
+   "kind": "aws",
+   "url": "https://health.aws.amazon.com/public/currentevents",
+   "incidents_seen": 2
+  }
+ ],
+ "dropped": [
+  {
+   "provider": "wpengine",
+   "name": "WP Engine",
+   "url": "https://wpenginestatus.com/api/v2/incidents.json",
+   "reason": "no feed at that address (status 404)"
+  },
+  {
+   "provider": "proofpoint",
+   "name": "Proofpoint",
+   "url": "https://status.proofpoint.com/api/v2/incidents.json",
+   "reason": "the address could not be reached"
+  },
+  {
+   "provider": "mimecast",
+   "name": "Mimecast",
+   "url": "https://status.mimecast.com/api/v2/incidents.json",
+   "reason": "no feed at that address (status 404)"
+  },
+  {
+   "provider": "ns1",
+   "name": "NS1",
+   "url": "https://status.ns1.com/api/v2/incidents.json",
+   "reason": "the address could not be reached"
+  },
+  {
+   "provider": "dnsmadeeasy",
+   "name": "DNS Made Easy",
+   "url": "https://status.dnsmadeeasy.com/api/v2/incidents.json",
+   "reason": "the address could not be reached"
+  },
+  {
+   "provider": "ultradns",
+   "name": "UltraDNS",
+   "url": "https://status.ultradns.com/api/v2/incidents.json",
+   "reason": "no feed at that address (status 404)"
+  },
+  {
+   "provider": "fastly",
+   "name": "Fastly",
+   "url": "https://www.fastlystatus.com/api/v2/incidents.json",
+   "reason": "the site blocks automated readers (status 403); recorded and left alone"
+  },
+  {
+   "provider": "sophos",
+   "name": "Sophos",
+   "url": "https://status.sophos.com/api/v2/incidents.json",
+   "reason": "the site blocks automated readers (status 403); recorded and left alone"
+  },
+  {
+   "provider": "cisco",
+   "name": "Cisco",
+   "url": "https://ciscosecurity.statuspage.io/api/v2/incidents.json",
+   "reason": "it answers with a page or feed that is not JSON"
+  },
+  {
+   "provider": "microsoft365",
+   "name": "Microsoft 365",
+   "url": "https://status.office365.com/api/feed/mac",
+   "reason": "it answers with a page or feed that is not JSON"
+  },
+  {
+   "provider": "azure",
+   "name": "Microsoft Azure",
+   "url": "https://azure.status.microsoft/en-us/status/feed/",
+   "reason": "it answers with a page or feed that is not JSON"
+  },
+  {
+   "provider": null,
+   "name": "Atlassian",
+   "url": "https://status.atlassian.com/api/v2/incidents.json",
+   "reason": "it answers, but Atlassian is not a provider in the dataset"
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Backcast</title>
+<meta name="description" content="When a provider breaks, Backcast maps who stands on it, makes dated calls on what happens next, checks them live and scores itself in public." />
+<meta name="theme-color" content="#121312" />
+<link rel="icon" href="/logo.svg" type="image/svg+xml" />
+<link rel="preload" href="/fonts/geologica-wght.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/landing.css" />
+<link rel="stylesheet" href="/css/app.css" />
+<link rel="stylesheet" href="/css/cascade.css" />
+</head>
+<body class="app">
+
+<header class="bar solid" id="bar">
+  <a class="brand" href="/" aria-label="Backcast home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ecebe5" stroke-width="1.6" stroke-linecap="round"><path d="M16 5v23"/><path d="M4 28h24"/><path d="M16 5 6 28M16 5l5 23M16 5l10 23M16 5l-5 23" stroke-width="1"/></g><circle cx="16" cy="5" r="3.2" fill="#ff4436"/></svg>
+    <span>Backcast</span>
+  </a>
+  <nav aria-label="Views" id="tabs">
+    <a href="#/live" data-v="live">Live</a>
+    <a href="#/scoreboard" data-v="scoreboard">Scoreboard</a>
+    <a href="#/detonate" data-v="detonate">Detonate</a>
+    <a href="#/check" data-v="check">Check a business</a>
+    <a href="#/replay" data-v="replay">Replay</a>
+    <a href="/proof">Proof</a>
+  </nav>
+  <button class="menu-btn" type="button" aria-expanded="false">Views</button>
+  <a class="btn btn-line" href="/#how">How it works</a>
+</header>
+
+<main id="main">
+
+  <section class="view" data-view="check" hidden>
+    <div class="v-head">
+      <p class="v-kick mono">Check a business</p>
+      <h1 class="v-h">What does it stand on?</h1>
+      <p class="goal">Type a web address or tap a sample. You get every provider behind it, the record that proves each one, and who else stands there.</p>
+    </div>
+    <div id="fp-app" class="fp-host"></div>
+  </section>
+
+  <section class="view" data-view="detonate" hidden>
+    <div class="v-head">
+      <p class="v-kick mono">Detonate <span class="lab lab-simulation">Simulation</span></p>
+      <h1 class="v-h">What if it broke now?</h1>
+      <p class="goal">Pick a provider. Backcast builds the chain from real records and shows the calls it would make. Nothing is stored or scored.</p>
+    </div>
+    <div class="pv-pick" id="pv-pick" role="group" aria-label="Providers"></div>
+    <div class="pv-roles" id="pv-roles" role="group" aria-label="Which job breaks"></div>
+    <div class="pv-roles" id="pv-impact" role="group" aria-label="How bad"></div>
+    <div id="dt-out" aria-live="polite"></div>
+  </section>
+
+  <section class="view" data-view="replay" hidden>
+    <div class="v-head">
+      <p class="v-kick mono">The law firm replay</p>
+      <h1 class="v-h">The names were already public.</h1>
+      <p class="goal">See how public contract records named the agencies in the HWL Ebsworth hack, months before the official list.</p>
+    </div>
+    <div id="rp-app"></div>
+  </section>
+
+  <section class="view" data-view="live" hidden>
+    <div class="v-head">
+      <p class="v-kick mono">Live</p>
+      <h1 class="v-h">The calls Backcast is making now.</h1>
+      <p class="goal">When a provider breaks a front door, name lookups or email, Backcast maps who stands on it, seals dated calls, and checks them live until the record settles them.</p>
+    </div>
+    <div id="live-app"></div>
+  </section>
+
+  <section class="view" data-view="call" hidden>
+    <div id="call-app"></div>
+  </section>
+
+  <section class="view" data-view="scoreboard" hidden>
+    <div class="v-head">
+      <p class="v-kick mono">Scoreboard</p>
+      <h1 class="v-h">Every call, scored in public.</h1>
+      <p class="goal">Each settled call gets a Brier score beside a simple baseline. Lower is better. A call that could not be checked is left out, never guessed.</p>
+    </div>
+    <div id="sb-app"></div>
+  </section>
+
+</main>
+
+<aside class="sheet" id="sheet" aria-hidden="true" aria-label="Company facts">
+  <div class="sheet-in" role="dialog" aria-modal="true" aria-labelledby="sheet-h">
+    <button class="sheet-x" type="button" aria-label="Close">Close</button>
+    <div id="sheet-body"></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<footer class="app-foot">
+  <span>Backcast · the record of who stands on whom in Australia</span>
+  <span><a href="/">Home</a> · <a href="/#faq">Questions</a></span>
+</footer>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

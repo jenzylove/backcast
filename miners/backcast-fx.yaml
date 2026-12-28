@@ -1,0 +1,270 @@
+version: "1"
+kind: miner
+slug: backcast-fx
+protocol: generic
+name: Backcast Foreign Exchange
+base_url: https://backcast-production.up.railway.app
+description: >
+  Exchange rates and currency conversion for any national currency, by three
+  letter code or by plain name such as Canadian dollar, krona, yen, naira or
+  pound sterling. Gives how many units of a currency one US dollar buys, or
+  what an amount in one currency is worth in another, worked out through the
+  US dollar when neither side is the dollar. The rate given is the European
+  Central Bank daily reference rate, with its date. Beside it every answer
+  carries the live mid market quote from a public foreign exchange quote
+  feed, the time of that quote, the gap between the two in percent and
+  whether the market is open. The two are never averaged. For a currency the
+  daily list does not carry, such as the naira, or when the list cannot be
+  read or is more than five days old, the live quote is given and labelled
+  as such. Metals, crypto assets and currencies the euro replaced are
+  refused in one plain sentence.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 20
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_CURRENCY_LENGTH
+    message: currency must be at most 120 characters
+    param: currency
+    property: length
+    value_num: 120
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /rate
+    external_path: /v1/fx/rate
+    method: GET
+    description: >
+      How many units of one currency one US dollar buys, at the European
+      Central Bank daily reference rate. Takes a code such as CAD, EUR or SEK,
+      or a name. Returns the rate, its inverse, the date of the rate, the live
+      mid market quote with its time, the gap between the two and the market
+      state. A currency the daily list does not carry is answered with the
+      live quote.
+    intents: [FX_NOW_CAD, FX_NOW_EUR, FX_NOW_SEK]
+    params:
+      query:
+        required:
+          - name: currency
+            type: string
+            intents: ["*"]
+            description: >-
+              Currency code, quoted per US dollar: how many of it one US dollar
+              buys, for example EUR. A plain name such as Canadian dollar also
+              works. At most 120 characters.
+        optional:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete request in plain words, copied as asked.
+  - path: /convert
+    external_path: /v1/fx/convert
+    method: GET
+    description: >
+      What an amount in one currency is worth in another. Asked about now,
+      it is converted at the ExchangeRate-API open daily rate, with the
+      European Central Bank daily reference rate and the live mid market
+      quote beside it as cross checks (the live quote leads when that rate
+      does not carry a currency). With a past date, given as
+      its own field or written in the question, it is converted at the daily
+      reference rate of that day (the business day before it when the bank
+      published none that day), never at today's rate. Works for any two
+      national currencies, through the US dollar when neither is the dollar.
+      Returns the converted amount, the rate and the date or time of the rate.
+    intents: [CURRENCY_EXCHANGE_CONVERT]
+    params:
+      query:
+        required:
+          - name: from_currency
+            type: string
+            intents: ["*"]
+            description: "Currency code or name to convert from, for example USD."
+          - name: to_currency
+            type: string
+            intents: ["*"]
+            description: "Currency code or name to convert into, for example EUR."
+        optional:
+          - name: amount
+            type: number
+            intents: ["*"]
+            description: "Amount in the source currency, from 0 up. Defaults to 1."
+          - name: date
+            type: string
+            intents: ["*"]
+            description: "The day of the rate when a past day is asked, for example 2024-03-15. Leave out for the latest rate."
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete conversion question in plain words, copied word
+              for word as asked, with every amount, currency and date in it.
+
+input_schema:
+  type: object
+  properties:
+    currency:
+      type: string
+      maxLength: 120
+      description: "Currency code or name, quoted per US dollar."
+    from_currency:
+      type: string
+      description: "Currency to convert from."
+    to_currency:
+      type: string
+      description: "Currency to convert into."
+    amount:
+      type: number
+      minimum: 0
+      default: 1
+      description: "Amount in the source currency."
+    date:
+      type: string
+      description: "Day of the rate, YYYY-MM-DD, when a past day is asked."
+    question:
+      type: string
+      description: "The complete request in plain words."
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: string
+      description: Plain statement of the rate or the converted amount, with the date of the daily rate or the time of the live quote.
+    verdict:
+      type: string
+      description: The first sentence of the answer.
+    confidence:
+      type: number
+      description: "0.97 daily rate with a live quote within 2 percent of it, 0.9 daily rate with no live quote to check, 0.7 daily rate with a live quote more than 2 percent away, 0.6 daily rate more than five days old, 0.85 live quote given because the daily list does not carry the currency or could not be read, 0.6 live quote more than 2 percent from an old daily rate."
+    rate:
+      type: number
+      description: "Currency per one US dollar on /rate. Target currency per one unit of the source on /convert."
+    currency:
+      type: string
+      description: "Currency code the rate is for (/rate)."
+    base:
+      type: string
+      description: "Always USD (/rate)."
+    pair:
+      type: string
+      description: "For example USD/CAD (/rate)."
+    inverse_rate:
+      type: number
+      description: "US dollars per one unit of the currency (/rate)."
+    converted_amount:
+      type: number
+      description: "The amount in the target currency (/convert)."
+    amount:
+      type: number
+      description: "The amount converted (/convert)."
+    from_currency:
+      type: string
+      description: "Source currency code (/convert)."
+    to_currency:
+      type: string
+      description: "Target currency code (/convert)."
+    route:
+      type: string
+      description: "direct, or through USD when neither side is the US dollar (/convert)."
+    as_of:
+      type: string
+      description: Date of the daily rate. The time of the quote, ISO 8601 UTC, when the live quote is given.
+    market_state:
+      type: string
+      description: "open or closed. The market is closed from Friday 22:00 to Sunday 22:00 UTC."
+    reference_rate:
+      type: number
+      description: European Central Bank daily rate for the same pair, when the bank publishes it.
+    reference_date:
+      type: string
+      description: Date of the European Central Bank rate.
+    live_rate:
+      type: number
+      description: Live mid market quote for the same pair, when the feed has one.
+    live_quoted_at:
+      type: string
+      description: Time of the live quote, ISO 8601 UTC.
+    gap_percent:
+      type: number
+      description: Live quote against the daily rate, in percent.
+    source_name:
+      type: string
+    source_url:
+      type: string
+      description: A link a person can open to see the quote.
+    fetched_at:
+      type: string
+    limitations:
+      type: array
+      items:
+        type: string
+
+intent_mapping:
+  FX_NOW_CAD:
+    endpoint: /rate
+    input:
+      currency:
+        from: currency
+        how: "The currency code asked for, CAD."
+    output:
+      rate: { path: rate, unit: CAD per USD }
+  FX_NOW_EUR:
+    endpoint: /rate
+    input:
+      currency:
+        from: currency
+        how: "The currency code asked for, EUR."
+    output:
+      rate: { path: rate, unit: EUR per USD }
+  FX_NOW_SEK:
+    endpoint: /rate
+    input:
+      currency:
+        from: currency
+        how: "The currency code asked for, SEK."
+    output:
+      rate: { path: rate, unit: SEK per USD }
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: /convert
+    input:
+      from_currency:
+        from: from_currency
+        how: "The currency code to convert from, for example USD."
+      to_currency:
+        from: to_currency
+        how: "The currency code to convert into, for example EUR."
+      amount:
+        from: amount
+        how: "The amount in the source currency. Leave out for 1."
+      date:
+        from: date
+        how: "The day of the rate as YYYY-MM-DD when the question names a past day. Leave out when no day is named."
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every amount, currency and date. Do not shorten, summarise or rephrase it."
+    output:
+      converted_amount: { path: converted_amount }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - FX_NOW_CAD
+    - FX_NOW_EUR
+    - FX_NOW_SEK
+    - CURRENCY_EXCHANGE_CONVERT

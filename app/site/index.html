@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Backcast · Who falls when it breaks</title>
+<meta name="description" content="When a provider breaks, Backcast maps every Australian company standing on it, makes dated calls on what happens next, checks them live and scores itself in public." />
+<meta name="theme-color" content="#121312" />
+<link rel="icon" href="/logo.svg" type="image/svg+xml" />
+<link rel="preload" href="/fonts/geologica-wght.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="modulepreload" href="/vendor/three.min.js" />
+<link rel="modulepreload" href="/js/hero3d.js" />
+<link rel="stylesheet" href="/css/base.css" />
+<link rel="stylesheet" href="/css/landing.css" />
+<script>if (location.hash) document.documentElement.className = 'laid';</script>
+</head>
+<body>
+
+<header class="bar" id="bar">
+  <a class="brand" href="/" aria-label="Backcast home">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ecebe5" stroke-width="1.6" stroke-linecap="round"><path d="M16 5v23"/><path d="M4 28h24"/><path d="M16 5 6 28M16 5l5 23M16 5l10 23M16 5l-5 23" stroke-width="1"/></g><circle cx="16" cy="5" r="3.2" fill="#ff4436"/></svg>
+    <span>Backcast</span>
+  </a>
+  <nav aria-label="Chapters">
+    <a href="#problem">The problem</a>
+    <a href="#what">What it does</a>
+    <a href="#how">How it works</a>
+    <a href="#try">Try it</a>
+    <a href="#proof">Proof</a>
+  </nav>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="bar">Menu</button>
+  <a class="btn btn-solid" href="/app">Open Backcast</a>
+</header>
+
+<!-- Where you are in the story -->
+<main>
+  <!-- HERO -->
+  <section class="hero" id="top" aria-label="Backcast">
+    <div class="hero-stage" id="hero-stage"></div>
+    <div class="mast-tag" id="mast-tag" aria-hidden="true"></div>
+    <div class="hero-copy">
+      <h1 class="h1">Who falls<br/>when it breaks.</h1>
+      <p class="hero-line">When a provider goes down, Backcast maps who stands on it, makes dated calls on what happens next, then proves them from the record.</p>
+      <p class="hero-tg"><span class="dot" aria-hidden="true"></span>Every record is read by live miners on the Telegraph network.</p>
+      <div class="hero-cta">
+        <a class="btn btn-solid" href="/app#/live">See the live calls</a>
+        <a class="tlink" href="/app#/check">Check your business</a>
+      </div>
+    </div>
+    <div class="hero-read" id="hero-read" aria-live="polite" hidden>
+      <p class="hr-if">If <b id="hr-name"></b> goes down</p>
+      <p class="hr-count"><span id="hr-n">0</span> <span class="hr-unit">large companies</span></p>
+      <p class="hr-cap" id="hr-cap"></p>
+      <p class="hr-share" id="hr-share"></p>
+      <div class="hr-pick" id="hr-pick" role="group" aria-label="Strike a provider"></div>
+    </div>
+  </section>
+
+  <section class="strip" id="strip" aria-label="Live figures" hidden>
+    <ul id="strip-list"></ul>
+  </section>
+
+  <!-- 01 The problem: one story -->
+  <section class="sec chap" id="problem">
+    <div class="sec-head"><span class="n">01</span><span>The problem</span></div>
+    <h2 class="h2" data-reveal>When one firm is hacked, who else is hit?</h2>
+    <div class="tl-wrap">
+      <ol class="tl" id="timeline">
+        <li class="tl-item" data-k="0" data-reveal>
+          <span class="tl-date mono">28 Apr 2023</span>
+          <div class="tl-body"><p class="tl-big">A law firm, HWL Ebsworth, learns it has been hacked.</p><p>It acts for dozens of government agencies.</p></div>
+        </li>
+        <li class="tl-item" data-k="1" data-reveal>
+          <span class="tl-date mono">18 Sep 2023</span>
+          <div class="tl-body"><p class="tl-big">Five months later, a count.</p><p>The government says 65 agencies were hit. No names yet.</p></div>
+        </li>
+        <li class="tl-item" data-k="2" data-reveal>
+          <span class="tl-date mono">21 Dec 2023</span>
+          <div class="tl-body"><p class="tl-big">Eight months later, the names.</p><p>Sixty two agencies in the end. The contracts that named more than half of them had been public all along.</p></div>
+        </li>
+      </ol>
+      <aside class="tl-side" id="tl-side" aria-label="The agencies, as the list was pieced together" hidden>
+        <p class="ts-n" id="ts-n"></p>
+        <p class="ts-label" id="ts-label"></p>
+        <div class="ts-grid" id="ts-grid"></div>
+        <p class="ts-key" id="ts-key" hidden><span class="k-red"></span>In public contracts before the hack</p>
+      </aside>
+    </div>
+    <div class="p-close" data-reveal>
+      <p class="p-line">The list of who got hurt is always written afterwards. Nobody calls it while it happens, and nobody keeps score.</p>
+      <div class="big-stat">
+        <p class="bs-n"><span>48</span> of every 100</p>
+        <p class="bs-t">breaches involve a third party. <span class="src">Verizon, May 2026</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 What it does: one pinned picture, three beats -->
+  <section class="sec chap" id="what">
+    <div class="sec-head"><span class="n">02</span><span>What it does</span></div>
+    <h2 class="h2" data-reveal>Backcast calls it while it happens, then proves it.</h2>
+    <div class="pin-grid">
+      <div class="pin-col">
+        <div class="pin-stage" aria-hidden="true"><svg viewBox="0 0 640 560" class="pin-svg" id="what-svg"></svg></div>
+      </div>
+      <ol class="beats" id="what-beats">
+        <li class="beat" data-b="0"><span class="mono">1 Hit</span><h3>A provider breaks.</h3><p id="wb0">Backcast reads the providers' own status pages all day. The moment one reports trouble on website front doors, name lookups or email, the loop starts on its own.</p></li>
+        <li class="beat" data-b="1"><span class="mono">2 Chain</span><h3>It maps who stands on it.</h3><p id="wb1">Level by level across Australia: the companies on the provider, the vendors in between, and the companies on those vendors. Every link with the record that proves it.</p></li>
+        <li class="beat" data-b="2"><span class="mono">3 Call</span><h3>It makes dated calls, sealed on the spot.</h3><p id="wb2">Will the provider fix it within 1, 4 or 24 hours? Will these websites go dark? Each call has a probability and a deadline, and is hashed so it can never be edited.</p></li>
+        <li class="beat" data-b="3"><span class="mono">4 Proof</span><h3>Live checks, then the record.</h3><p id="wb3">While it is open, the Uptime Check miner fetches the named websites every five minutes. Then the provider's own record settles every call.</p></li>
+        <li class="beat" data-b="4"><span class="mono">5 Score</span><h3>Every call goes on a public scoreboard.</h3><p id="wb4">Each settled call gets a Brier score beside a simple baseline. A call that cannot be checked is left out, never guessed.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 03 How it works: powered by Telegraph -->
+  <section class="sec chap" id="how">
+    <div class="sec-head"><span class="n">03</span><span>How it works</span></div>
+    <h2 class="h2" data-reveal>Powered by miners on Telegraph.</h2>
+    <div class="pin-grid">
+      <div class="pin-col">
+        <div class="pin-stage" aria-hidden="true"><svg viewBox="0 0 640 560" class="pin-svg" id="how-svg"></svg></div>
+      </div>
+      <ol class="beats" id="how-beats">
+        <li class="beat" data-b="0"><span class="mono">1</span><h3>A question goes in.</h3><p id="hb0">A provider broke: who stands on it? Or one web address: what does it stand on?</p></li>
+        <li class="beat" data-b="1"><span class="mono">2</span><h3>Backcast asks miners on the Telegraph network.</h3><p id="hb1">Each question goes to the miner that knows that record.</p></li>
+        <li class="beat" data-b="2"><span class="mono">3</span><h3>Each miner reads the public record and answers.</h3><p id="hb2">Straight from the source, every time.</p></li>
+        <li class="beat" data-b="3"><span class="mono">4</span><h3>Telegraph tests every miner in every round and ranks it.</h3><p id="hb3">A wrong answer costs its place.</p></li>
+        <li class="beat" data-b="4"><span class="mono">5</span><h3>Every answer keeps its record and receipt.</h3><p id="hb4">The record, the miner that read it, and the Telegraph receipt. The live checks during an outage come back the same way.</p></li>
+      </ol>
+    </div>
+    <p class="tg-line" id="tg-line" data-reveal>Telegraph is a network where independent miners answer questions and are tested and ranked on every answer. <a class="tlink" href="/proof#miners">See the miners</a></p>
+  </section>
+
+  <!-- 04 Try it -->
+  <section class="sec chap" id="try">
+    <div class="sec-head"><span class="n">04</span><span>Try it</span></div>
+    <h2 class="h2" data-reveal>Try it on any web address.</h2>
+    <p class="goal" data-reveal>The job: find everything this business stands on, and prove each line.</p>
+    <div id="fp" class="fp-host" data-reveal></div>
+    <div class="try-more" data-reveal><p>Or break a provider on purpose and see the calls Backcast would make. A simulation, never stored or scored.</p><a class="btn btn-line" href="/app#/detonate">Detonate a provider</a></div>
+  </section>
+
+  <!-- 05 Proof: one strip -->
+  <section class="sec chap proof-sec" id="proof">
+    <div class="sec-head"><span class="n">05</span><span>Proof</span></div>
+    <div class="pf" id="pf">
+      <p class="pf-head" id="pf-head" data-reveal>Every call is scored in public.</p>
+      <ul class="pf-figs" id="pf-figs" data-reveal></ul>
+      <a class="btn btn-solid btn-big" href="/app#/scoreboard" data-reveal>See the scoreboard</a>
+    </div>
+  </section>
+
+  <!-- Questions -->
+  <section class="sec" id="faq">
+    <div class="sec-head"><span class="n">?</span><span>Questions</span></div>
+    <h2 class="h2" data-reveal>What people ask first.</h2>
+    <div class="faq" data-reveal>
+      <details open><summary>What does Backcast do?</summary><p>When a provider such as Cloudflare or Vercel reports trouble, Backcast maps every large Australian company standing on it, makes dated calls on what happens next, checks the affected websites live, and settles each call from the record. Every call goes on a public scoreboard.</p></details>
+      <details><summary>How do I know the calls are any good?</summary><p>Each settled call gets a Brier score, shown beside a simple baseline that anyone could have guessed. The calls are hashed the moment they are made, so none can be changed after the fact. A backtest on past incidents is shown too, labelled and kept apart.</p></details>
+      <details><summary>What is a simulation?</summary><p>Detonate lets you break any provider on purpose. Backcast builds the chain from real records and shows the calls it would make. Simulations are never stored or scored.</p></details>
+      <details><summary>What will it show about my business?</summary><p>Every outside provider your website and email stand on, the record that proves each one, the large companies on the same provider, and any call Backcast has made about you.</p></details>
+      <details><summary>Do I need an account?</summary><p>No. Type a web address, or tap one of the samples. There is nothing to sign up for.</p></details>
+      <details><summary>Does Backcast touch my systems?</summary><p>No. It reads only public records, the same ones anyone on the internet can look up.</p></details>
+      <details><summary>What is Telegraph?</summary><p>A network where independent miners answer questions and are tested and ranked on every answer. Backcast runs its own miners there, and every fact you see comes from one of them.</p></details>
+      <details><summary>Is it only for big companies?</summary><p>No. Any web address works, from a corner shop to a bank. The large companies are there so you can see who else stands where you stand.</p></details>
+    </div>
+  </section>
+
+  <section class="close" aria-label="Get started">
+    <h2 class="close-h">Watch it call the next one.</h2>
+    <p class="close-line">Live calls, checked in the open, scored in public.</p>
+    <a class="btn btn-solid btn-big" href="/app#/live">Open Backcast</a>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/" aria-label="Backcast home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><g stroke="#ecebe5" stroke-width="1.6" stroke-linecap="round"><path d="M16 5v23"/><path d="M4 28h24"/><path d="M16 5 6 28M16 5l5 23M16 5l10 23M16 5l-5 23" stroke-width="1"/></g><circle cx="16" cy="5" r="3.2" fill="#ff4436"/></svg>
+        <span>Backcast</span>
+      </a>
+      <p>The record of who stands on whom in Australia, kept before anything breaks.</p>
+    </div>
+    <div><h4>Use it</h4><ul>
+      <li><a href="/app#/live">Live calls</a></li>
+      <li><a href="/app#/scoreboard">Scoreboard</a></li>
+      <li><a href="/app#/detonate">Detonate a provider</a></li>
+      <li><a href="/app#/check">Check a business</a></li>
+      <li><a href="/app#/replay">The law firm replay</a></li>
+      <li><a href="/proof">Proof</a></li>
+    </ul></div>
+    <div><h4>Learn</h4><ul>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#what">What it does</a></li>
+      <li><a href="#how">How it works</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ul></div>
+    <div><h4>Build</h4><ul>
+      <li><a href="https://anjoman.ai/docs" target="_blank" rel="noopener">Telegraph docs</a></li>
+      <li><a href="/proof#miners">Ask a miner</a></li>
+    </ul></div>
+  </div>
+  <p class="foot-word" aria-hidden="true">Backcast</p>
+  <div class="foot-base"><span>Backcast</span><span>Public records only. Made for Australia.</span></div>
+</footer>
+
+<script type="module" src="/js/landing.js"></script>
+</body>
+</html>

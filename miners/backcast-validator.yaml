@@ -1,0 +1,168 @@
+version: "1"
+kind: miner
+slug: backcast-validator
+protocol: generic
+name: Backcast Validator Performance
+base_url: https://backcast-production.up.railway.app
+description: >
+  Proof of stake validator performance read live from chain state. Ethereum:
+  the standard Beacon API on two public nodes (PublicNode first, ChainSafe
+  Lodestar second) gives the effective balance (in gwei, with the ETH figure beside it), the balance, the
+  status, slashing, activation and exit epochs and the withdrawal credential
+  type, by index or by public key; attestation performance for an exact epoch
+  or window of epochs is the node's own rewards calculation (head, target and
+  source rewards received against the ideal for the same balance). Lists of
+  validators are answered in one reply. An index that does not exist gets a
+  normal answer naming the highest index in the head state. An epoch the
+  public nodes no longer hold is named as such, never guessed. Solana: a vote
+  account or identity gives commission, active stake, delinquency and vote
+  credits for each exact epoch the account keeps (up to 64). Lido: the stETH
+  APR, latest and 7 day average. No key and no language model.
+
+docs:
+  repository: https://github.com/jenzylove/backcast
+
+auth:
+  type: none
+
+rate_limit_per_sec: 5
+cache_ttl_sec: 60
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+
+limitations:
+  - code: MAX_PARAM_LENGTH
+    message: question must be at most 800 characters
+    param: question
+    property: length
+    value_num: 800
+    operator: lte
+
+errors:
+  message_path: error
+  code_path: reason
+
+endpoints:
+  - path: /validator
+    external_path: /v1/validator/performance
+    method: GET
+    description: >
+      Answers one validator question in plain words: effective balance,
+      balance, status, slashing, activation, attestation performance for an
+      exact epoch or window, for one Ethereum validator or a list; Solana vote
+      credits for an exact epoch; the Lido stETH APR. Send the complete
+      question as asked; the validator index can also be sent on its own.
+    intents: [VALIDATOR_PERFORMANCE_VERIFY_GENERAL]
+    params:
+      query:
+        required:
+          - name: question
+            type: string
+            intents: ["*"]
+            description: >-
+              The complete question in plain words, copied word for word as
+              asked, with every index, key, address and epoch. At most 800
+              characters.
+        optional:
+          - name: validator_index
+            type: string
+            intents: ["*"]
+            description: >-
+              The Ethereum validator index, such as 412903, or several
+              separated by commas, such as 11700573,13108204. A 0x public key
+              or a Solana vote account address also works.
+          - name: epoch
+            type: string
+            intents: ["*"]
+            description: >-
+              One epoch asked about, when it is known separately.
+
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      maxLength: 800
+      description: "The complete question in plain words."
+    validator_index:
+      type: string
+      description: "Validator index, or several separated by commas, or a public key."
+    epoch:
+      type: string
+      description: "Epoch number."
+
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      description: The direct reply in one sentence.
+    answer:
+      type: string
+      description: The full reply, with every figure, the epochs read and the source.
+    confidence:
+      type: number
+      description: "Fixed rule: 0.97 read from chain state, or a nonexistent index confirmed at head; 0.9 the epoch asked for is no longer held, so only the current state is given; 0.85 Lido API figure."
+    effective_balance:
+      type: number
+      description: Effective balance of the Ethereum validator, in gwei (32 ETH = 32000000000 gwei). 0 for an index that does not exist.
+    effective_balance_gwei:
+      type: number
+      description: The same effective balance in gwei, as the beacon API gives it.
+    effective_balance_eth:
+      type: number
+      description: The same effective balance in ETH.
+    effective_balance_unit:
+      type: string
+      description: Always gwei.
+    validator_index:
+      type: integer
+    status:
+      type: string
+      description: Beacon status, such as active_ongoing or withdrawal_done; not_found when there is no such validator.
+    slashed:
+      type: boolean
+    exists:
+      type: boolean
+    balance_eth:
+      type: number
+    attestation_effectiveness:
+      type: number
+      description: Rewards received over the ideal, 0 to 1, for the epochs read.
+    highest_index:
+      type: integer
+      description: Highest validator index in the head state, given when an index does not exist.
+    epochs_read:
+      type: array
+    epochs_not_held:
+      type: array
+    results:
+      type: array
+      description: One entry per validator when the question names more than one.
+    source_name:
+      type: string
+    source_url:
+      type: string
+    fetched_at:
+      type: string
+
+intent_mapping:
+  VALIDATOR_PERFORMANCE_VERIFY_GENERAL:
+    endpoint: /validator
+    input:
+      question:
+        from: question
+        how: "The complete question, copied word for word from its first word to its last, with every index, key, address and epoch. Do not shorten, summarise or rephrase it."
+      validator_index:
+        from: validator_index
+        how: "The validator index as written, or every index separated by commas when there are several."
+    output:
+      effective_balance: { path: effective_balance, unit: gwei }
+
+semantics:
+  signal_mapping:
+    label_field: verdict
+    reason_field: answer
+    confidence_field: confidence
+  supported_intents:
+    - VALIDATOR_PERFORMANCE_VERIFY_GENERAL
